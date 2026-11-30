@@ -13,11 +13,12 @@ const viewports=[{width:1600,height:900,name:'desktop'},
  const browser=await chromium.launch({headless:true,args:[
   '--no-sandbox','--use-gl=angle','--use-angle=swiftshader',
   '--enable-webgl-software-rendering','--disable-dev-shm-usage']});
- const report=[];
+ const report=[],failures=[];
  try{
   for(const vp of viewports){
    const page=await browser.newPage({viewport:{width:vp.width,height:vp.height},deviceScaleFactor:1});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   try {
    const three=fs.readFileSync(require.resolve('three/build/three.min.js'),'utf8');
    await page.route('**/cdnjs.cloudflare.com/ajax/libs/three.js/**',r=>
     r.fulfill({status:200,contentType:'text/javascript',body:three}));
@@ -43,8 +44,32 @@ const viewports=[{width:1600,height:900,name:'desktop'},
    const compactVisibility=await visibility();
    console.log('P0 MAP1 COMPACT '+vp.name+' '+JSON.stringify(compactVisibility));
    await page.screenshot({path:path.join(out,vp.name+'-compact-before-checks.png')});
-   for(const q of ['#ui-flight-metrics-panel','#rank-text','#distance-text','#speed-text','#item-status','#ui-resources-panel','#shield-text','#energy-text'])
+   // An inactive reward is not an essential flight metric. Verify the
+   // actual reward signal while active, below, instead of assuming visibility.
+   for(const q of ['#ui-flight-metrics-panel','#rank-text','#distance-text','#speed-text','#ui-resources-panel','#shield-text','#energy-text','#ui-score-panel','#laser-status'])
      assert.equal(compactVisibility[q].visible,true,q+' essential compact indicator missing in '+vp.name);
+   const rewardEvidence=await page.evaluate(()=>{
+     const inspect=id=>{
+       const e=document.getElementById(id);
+       const chain=[];
+       for(let n=e;n&&n!==document.body;n=n.parentElement){
+         const c=getComputedStyle(n),r=n.getBoundingClientRect();
+         chain.push({id:n.id,display:c.display,visibility:c.visibility,opacity:c.opacity,w:r.width,h:r.height});
+       }
+       return {text:e.textContent,active:e.dataset.uiActive,chain};
+     };
+     const before={item:inspect('item-status'),bonus:inspect('active-bonus-status')};
+     const old={turbo:state.itemTurboTimer,power:state.lastPowerUpTimer};
+     state.itemTurboTimer=6.5;state.lastPowerUpTimer=1;updateHUD(false);
+     const after={item:inspect('item-status'),bonus:inspect('active-bonus-status')};
+     return {before,after,old};
+   });
+   console.log('P0 MAP1 REWARD VISIBILITY '+vp.name+' '+JSON.stringify(rewardEvidence));
+   await page.screenshot({path:path.join(out,vp.name+'-compact-active-reward.png')});
+   assert.equal(rewardEvidence.after.bonus.active,'true','reward state must activate');
+   assert.match(rewardEvidence.after.bonus.text,/HYPER/);
+   assert(await page.locator('#active-bonus-status').isVisible(),'active HYPER must be visible in compact HUD');
+   await page.evaluate(old=>{state.itemTurboTimer=old.turbo;state.lastPowerUpTimer=old.power;updateHUD(false);},rewardEvidence.old);
    await page.keyboard.press('p');
    await page.waitForFunction(()=>state.paused,null,{timeout:15000});
    assert(await page.locator('#flight-help-screen').isVisible());
@@ -123,8 +148,13 @@ const viewports=[{width:1600,height:900,name:'desktop'},
    assert.deepEqual(errors,[],'JavaScript errors '+vp.name);
    report.push({viewport:vp.name,metrics:sig.metrics,resources:sig.resources,
      score:sig.score,reward:bonus.item,map4Locked:true});
-   await page.close();
+   } catch(e) {
+     failures.push({viewport:vp.name,error:e.stack||String(e),errors});
+     console.error('P0 MAP1 FAILURE '+vp.name+' '+(e.stack||e));
+   } finally {await page.close();}
   }
+  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({report,failures},null,2));
+  assert.deepEqual(failures,[],'one or more viewports failed');
   console.log('PASS P0-02 MAP1 '+JSON.stringify(report));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
