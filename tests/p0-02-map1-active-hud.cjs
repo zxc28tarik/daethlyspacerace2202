@@ -32,7 +32,39 @@ const viewports=[{width:1600,height:900,name:'desktop'},
    const selectors=['#ui-flight-metrics-panel','#rank-text','#distance-text','#race-time-text',
     '#speed-text','#item-status','#ui-resources-panel','#shield-text','#energy-text',
     '#ui-score-panel','#laser-status','#stage-text'];
-   for(const q of selectors)assert.equal(await page.locator(q).isVisible(),true,q+' is not visible in '+vp.name);
+   // UIUX09 approved compact/detailed density contract supersedes UIUX02's
+   // unconditional visibility rule. Preserve the rule for detailed mode and
+   // require the essential flight/resource indicators in compact mode.
+   assert.equal(await page.evaluate(()=>document.body.dataset.uiHudDensity),'COMPACT');
+   assert.equal(await page.locator('#race-hud-details').evaluate(e=>getComputedStyle(e).display),'none');
+   const visibility=async()=>Object.fromEntries(await Promise.all(selectors.map(async q=>[q,{
+     count:await page.locator(q).count(),visible:await page.locator(q).isVisible()
+   }])));
+   const compactVisibility=await visibility();
+   console.log('P0 MAP1 COMPACT '+vp.name+' '+JSON.stringify(compactVisibility));
+   await page.screenshot({path:path.join(out,vp.name+'-compact-before-checks.png')});
+   for(const q of ['#ui-flight-metrics-panel','#rank-text','#distance-text','#speed-text','#item-status','#ui-resources-panel','#shield-text','#energy-text'])
+     assert.equal(compactVisibility[q].visible,true,q+' essential compact indicator missing in '+vp.name);
+   await page.keyboard.press('p');
+   await page.waitForFunction(()=>state.paused,null,{timeout:15000});
+   assert(await page.locator('#flight-help-screen').isVisible());
+   assert.equal(await page.locator('#ui-setting-hud-density').inputValue(),'COMPACT');
+   await page.locator('#ui-setting-hud-density').selectOption('DETAILED');
+   assert.equal(await page.evaluate(()=>document.body.dataset.uiHudDensity),'DETAILED');
+   assert.notEqual(await page.locator('#race-hud-details').evaluate(e=>getComputedStyle(e).display),'none');
+   await page.locator('#resume-btn').click();
+   await page.waitForFunction(()=>state.running&&!state.paused,null,{timeout:15000});
+   const detailedVisibility=await visibility();
+   console.log('P0 MAP1 DETAILED '+vp.name+' '+JSON.stringify(detailedVisibility));
+   await page.screenshot({path:path.join(out,vp.name+'-detailed-before-checks.png')});
+   for(const q of selectors)assert.equal(detailedVisibility[q].visible,true,q+' is not visible in detailed '+vp.name);
+   await page.keyboard.press('p');
+   await page.waitForFunction(()=>state.paused,null,{timeout:15000});
+   await page.locator('#ui-setting-hud-density').selectOption('COMPACT');
+   assert.equal(await page.evaluate(()=>document.body.dataset.uiHudDensity),'COMPACT');
+   assert.equal(await page.locator('#race-hud-details').evaluate(e=>getComputedStyle(e).display),'none');
+   await page.locator('#resume-btn').click();
+   await page.waitForFunction(()=>state.running&&!state.paused,null,{timeout:15000});
    const sig=await page.evaluate(()=>{
     const b=q=>{let r=document.querySelector(q).getBoundingClientRect();return{
      x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
