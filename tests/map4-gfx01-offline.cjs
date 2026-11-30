@@ -38,8 +38,18 @@ for(const [id,v] of Object.entries(pack)){
   await page.waitForFunction(()=>typeof selectMap==='function' &&
    typeof Map4ArtAssets==='object',null,{timeout:15000});
   assert.equal(await page.evaluate(()=>typeof THREE.GLTFLoader),'function');
-  await page.locator('#map-choice-4').click();
-  await page.locator('#start-btn').click();
+  // Map4 is intentionally locked in the current public menu. Keep the
+  // actual legacy runtime/asset assertions, but use its existing internal
+  // test entry point (also used by the C21U regression) when locked.
+  const map4Choice=page.locator('#map-choice-4');
+  if(await map4Choice.isDisabled()){
+   assert.equal(await map4Choice.isVisible(),false,'Locked Map4 must stay hidden');
+   await page.evaluate(()=>{selectMap(MAP_MODES.MAP4);startGame();});
+  }else{
+   await map4Choice.click();
+   await page.locator('#start-btn').click();
+  }
+  await page.waitForFunction(()=>state.running&&state.activeMap==='map4',null,{timeout:30000});
   await page.waitForFunction(()=>h4Gfx01Stats.mounted===3 ||
    h4Gfx01Stats.failed>0,null,{timeout:30000});
   await page.waitForFunction(()=>h4Gfx04CarrierStats.mounted===1 ||
