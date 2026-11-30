@@ -30305,9 +30305,14 @@
             ship.currentSpeed = Math.max(0, ship.currentSpeed);
             if (ship.powerShieldTimer <= 0 && f.damagePerSecond > 0) {
                 const damage = f.damagePerSecond * dt;
-                const receivedDamage = isPlayer ? map2PlayerShieldDamage(damage) : damage;
-                ship.shield = Math.max(0, ship.shield - receivedDamage);
-                ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + receivedDamage;
+                if(map2Active() && isPlayer){
+                    const receivedDamage = map2PlayerShieldDamage(damage);
+                    ship.shield = Math.max(0, ship.shield - receivedDamage);
+                    ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + receivedDamage;
+                }else{
+                    ship.shield = Math.max(0, ship.shield - damage);
+                    ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + damage;
+                }
                 if(isPlayer&&state.activeMap===MAP_MODES.MAP4)
                     state.h4Power.lastDamageAt=state.raceTime;
                 if (isPlayer && ship.shield <= 0) {
@@ -30351,7 +30356,8 @@
                 );
                 return;
             }
-            state.shield = Math.max(0, state.shield - map2PlayerShieldDamage(amount));
+            if(map2Active())state.shield = Math.max(0, state.shield - map2PlayerShieldDamage(amount));
+            else state.shield = Math.max(0, state.shield - amount);
             if(state.activeMap===MAP_MODES.MAP4)
                 state.h4Power.lastDamageAt=state.raceTime;
             state.shake = 1.4;
@@ -32612,7 +32618,7 @@
                 itemStatus.dataset.uiActive = state.itemTurboTimer>0 || state.powerShieldTimer>0 || state.lastPowerUpTimer>0 ? 'true' : 'false';
             }
             const bonus = document.getElementById('bonus-status');
-            const gateWarning=upcomingWreckGate(state.routeProgress,2400*raceFlightScale());
+            const gateWarning=map2Active()?upcomingWreckGate(state.routeProgress,2400*raceFlightScale()):upcomingWreckGate(state.routeProgress,2400);
             const inDanger = dangerBands.some(([from, to]) => state.routeProgress >= from && state.routeProgress <= to);
             if(map2Active()){
                 if(gateWarning && gateWarning.distance >= state.routeProgress - 185){
@@ -32653,9 +32659,9 @@
             document.getElementById('race-time-text').textContent = formatRaceTime(displayedTime);
 
             const shieldPct = Math.round(state.shield);
-            document.getElementById('shield-text').textContent =
-                map2Active() && MAP2_TEST_SHIELD_MULTIPLIER > 1
-                    ? `${shieldPct}% ×15 TEST` : `${shieldPct}%`;
+            if(map2Active() && MAP2_TEST_SHIELD_MULTIPLIER > 1)
+                document.getElementById('shield-text').textContent = `${shieldPct}% ×15 TEST`;
+            else document.getElementById('shield-text').textContent = `${shieldPct}%`;
             document.getElementById('shield-bar').style.width = `${shieldPct}%`;
             document.getElementById('energy-bar').style.width = `${Math.round(state.energy)}%`;
 
@@ -33370,7 +33376,7 @@
         });
 
         // H4-01: mode selection is intentionally separate from the racing runtime.
-        async function selectMap(mapId) {
+        function selectMap(mapId) {
             if (MAP_AVAILABLE[mapId]!==true) return;
             if (state.running) return; // A running race can never switch maps.
             map2PatrolReset();
@@ -33382,14 +33388,19 @@
                 const launch=document.getElementById('start-btn');
                 launch.disabled=true;
                 launch.textContent='BİNALAR HAZIRLANIYOR…';
-                const library=await map2LoadIndependentLibrary();
-                if(state.activeMap!==mapId||state.running)return;
-                if(!library){
-                    launch.disabled=true;
-                    launch.textContent='HARİTA 2 AÇILAMADI — TARAYICIYI GÜNCELLE';
-                    return;
-                }
+                return map2LoadIndependentLibrary().then(library=>{
+                    if(state.activeMap!==mapId||state.running)return;
+                    if(!library){
+                        launch.disabled=true;
+                        launch.textContent='HARİTA 2 AÇILAMADI — TARAYICIYI GÜNCELLE';
+                        return;
+                    }
+                    finishMapSelection(mapId);
+                });
             }
+            finishMapSelection(mapId);
+        }
+        function finishMapSelection(mapId){
             applyPlanetaryEnvironment();
             const ready = MAP_AVAILABLE[mapId] === true;
             document.getElementById('map-choice-1').setAttribute('aria-pressed', String(mapId === MAP_MODES.MAP1));
@@ -33401,7 +33412,6 @@
             document.getElementById('ui-side-map4').setAttribute('aria-pressed',String(mapId===MAP_MODES.MAP4));
             const launch = document.getElementById('start-btn');
             launch.disabled = !ready;
-            launch.textContent='YARIŞI BAŞLAT';
             const isMap4=mapId===MAP_MODES.MAP4;
             document.getElementById('map1-instructions').classList.toggle('hidden',isMap4||map2Active());
             document.getElementById('map4-instructions').classList.toggle('hidden',!isMap4);

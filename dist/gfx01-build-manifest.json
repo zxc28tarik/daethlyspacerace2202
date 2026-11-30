@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "gameSource": "index.html",
   "buildFile": "Uzay_Yarisi_Guncel_Oynanabilir.html",
-  "buildSha256": "0646ba92f889532bc71f939b513ac5916840b5c205851dbb3a464a5fc1c582e1",
-  "bundleBytes": 9219941,
+  "buildSha256": "0129999917292b3f3dfbf07bbe2cba9734ee824ea1fffe427dfb032865b5b360",
+  "bundleBytes": 14278331,
   "assets": {
     "canyon_arch": {
       "mime": "model/gltf-binary",
