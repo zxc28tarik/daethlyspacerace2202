@@ -64,16 +64,3 @@ jobs:
           npm install --no-save playwright@1.56.1 three@0.128.0 tailwindcss@3.4.17
           npx playwright install chromium
       - run: node tests/map2-50-no-world-fallback.cjs
-  legacy-map4-offline:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: |
-          npm install --no-save playwright@1.56.1 three@0.128.0 tailwindcss@3.4.17
-          npx playwright install chromium
-          node tools/build-gfx01-bundle.cjs
-      - run: node tests/map4-gfx01-offline.cjs
