@@ -1,0 +1,23 @@
+name: Restore Codex Map1 shared paths
+on:
+  push:
+    branches: [fix/map1-codex-restore]
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply exact scoped restoration
+        run: python3 tools/restore-codex-map1.py
+      - name: Commit verified source and offline HTML
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html dist/Uzay_Yarisi_Guncel_Oynanabilir.html dist/gfx01-build-manifest.json
+          git commit -m "Restore original Codex Map1 paths without reverting Map2"
+          git push origin HEAD:refs/heads/fix/map1-codex-restore
