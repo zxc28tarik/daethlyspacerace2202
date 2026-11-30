@@ -80,6 +80,11 @@ const viewports=[{width:1600,height:900,name:'desktop'},
    await page.waitForFunction(()=>state.paused,null,{timeout:15000});
    assert(await page.locator('#flight-help-screen').isVisible());
    assert.equal(await page.locator('#ui-setting-hud-density').inputValue(),'COMPACT');
+   // UIUX10 moved settings behind an explicit pause-menu control.
+   if(!(await page.locator('#ui-settings-panel').evaluate(e=>e.open))){
+     await page.locator('#ui-pause-open-settings').click();
+   }
+   assert(await page.locator('#ui-setting-hud-density').isVisible());
    await page.locator('#ui-setting-hud-density').selectOption('DETAILED');
    assert.equal(await page.evaluate(()=>document.body.dataset.uiHudDensity),'DETAILED');
    assert.notEqual(await page.locator('#race-hud-details').evaluate(e=>getComputedStyle(e).display),'none');
@@ -91,6 +96,11 @@ const viewports=[{width:1600,height:900,name:'desktop'},
    for(const q of selectors)assert.equal(detailedVisibility[q].visible,true,q+' is not visible in detailed '+vp.name);
    await page.keyboard.press('p');
    await page.waitForFunction(()=>state.paused,null,{timeout:15000});
+   // UIUX10 moved settings behind an explicit pause-menu control.
+   if(!(await page.locator('#ui-settings-panel').evaluate(e=>e.open))){
+     await page.locator('#ui-pause-open-settings').click();
+   }
+   assert(await page.locator('#ui-setting-hud-density').isVisible());
    await page.locator('#ui-setting-hud-density').selectOption('COMPACT');
    assert.equal(await page.evaluate(()=>document.body.dataset.uiHudDensity),'COMPACT');
    assert.equal(await page.locator('#race-hud-details').evaluate(e=>getComputedStyle(e).display),'none');
