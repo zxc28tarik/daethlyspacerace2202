@@ -4,14 +4,12 @@ on:
     branches: [main]
     paths:
       - index.html
-      - assets/gfx01/**
-      - tools/build-gfx01-bundle.cjs
-      - tools/gfx01-assets.cjs
-      - tools/gfx01b-sculpt-kit.cjs
-      - tools/gfx01b-surface-atlas.cjs
-      - tools/gfx01-tailwind.css
+      - assets/**
+      - tools/**
       - .github/workflows/downloadable-game-html.yml
   workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -19,30 +17,85 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HTML: dist/Uzay_Yarisi_Guncel_Oynanabilir.html
+      MANIFEST: dist/gfx01-build-manifest.json
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check canonical source and distribution identity
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          source=$(git rev-parse HEAD)
+          fingerprint=$(git ls-tree HEAD index.html assets tools .github/workflows/downloadable-game-html.yml | sha256sum | cut -d' ' -f1)
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
+          published=$(gh api "repos/$GH_REPO/releases/tags/playable-html-current" --jq '.assets[] | select(.name=="Uzay_Yarisi_Guncel_Oynanabilir.html") | .digest // ""' 2>/dev/null || true)
+          if jq -e --arg f "$fingerprint" --arg h "$sha" '.sourceFingerprint==$f and .buildSha256==$h' "$MANIFEST" >/dev/null && [ "$published" = "sha256:$sha" ]; then
+            echo "rebuild=false" >> "$GITHUB_OUTPUT"
+            echo "Canonical main, tracked HTML, and release already match."
+          else
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.identity.outputs.rebuild == 'true'
         with:
           node-version: '20'
       - name: Install pinned offline build dependencies
+        if: steps.identity.outputs.rebuild == 'true'
         run: npm install --no-save three@0.128.0 tailwindcss@3.4.17
-      - name: Bundle and check the offline single HTML
-        run: |
-          node tools/build-gfx01-bundle.cjs
-          test -s dist/Uzay_Yarisi_Guncel_Oynanabilir.html
-      - name: Publish a browser-downloadable HTML asset
+      - name: Build and verify the single offline HTML
+        if: steps.identity.outputs.rebuild == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          SOURCE: ${{ steps.identity.outputs.source }}
+          FINGERPRINT: ${{ steps.identity.outputs.fingerprint }}
         run: |
-          mkdir -p release
-          cp dist/Uzay_Yarisi_Guncel_Oynanabilir.html release/Uzay_Yarisi_Guncel_Oynanabilir.html
-          if ! gh release view playable-html-current >/dev/null 2>&1; then
-            gh release create playable-html-current --title "Güncel Oynanabilir HTML" --notes "Bu sürüm doğrudan indirilebilir bir HTML oyun dosyası içerir." --target "$GITHUB_SHA" --latest=false
+          set -euo pipefail
+          node tools/build-gfx01-bundle.cjs
+          test -s "$HTML"
+          node -e 'const fs=require("fs"),p=process.env.MANIFEST,m=JSON.parse(fs.readFileSync(p));m.sourceCommit=process.env.SOURCE;m.sourceFingerprint=process.env.FINGERPRINT;fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n")'
+          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
+          jq -e --arg h "$sha" '.buildSha256==$h' "$MANIFEST"
+      - name: Synchronize tracked package and publish identical bytes
+        if: steps.identity.outputs.rebuild == 'true'
+        env:
+          SOURCE: ${{ steps.identity.outputs.source }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$SOURCE" || { echo "Main advanced during build; refusing stale publication."; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$HTML" "$MANIFEST"
+          if ! git diff --cached --quiet; then
+            git commit -m "Synchronize canonical offline HTML and manifest [skip ci]"
+            git push origin HEAD:main
           fi
-          gh release upload playable-html-current release/Uzay_Yarisi_Guncel_Oynanabilir.html --clobber
-          gh release edit playable-html-current --notes "Güncel HTML oyun dosyası. Kaynak commit: $GITHUB_SHA" --latest=false
+          sync=$(git rev-parse HEAD)
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$sync" || { echo "Main advanced; refusing stale publication."; exit 1; }
+          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
+          if ! gh release view playable-html-current >/dev/null 2>&1; then
+            gh release create playable-html-current --title "Güncel Oynanabilir HTML" --notes "Tek dosyalık güncel oyun." --target "$sync" --latest=false
+          fi
+          gh release upload playable-html-current "$HTML" --clobber
+          gh release edit playable-html-current --notes "Kaynak commit: $SOURCE. Eşitlenen main commit: $sync. SHA256: $sha." --latest=false
+          remote=$(gh api "repos/$GH_REPO/releases/tags/playable-html-current" --jq '.assets[] | select(.name=="Uzay_Yarisi_Guncel_Oynanabilir.html") | .digest // ""')
+          if [ -n "$remote" ]; then
+            test "$remote" = "sha256:$sha"
+          else
+            tmp=$(mktemp -d)
+            gh release download playable-html-current --pattern Uzay_Yarisi_Guncel_Oynanabilir.html --dir "$tmp"
+            cmp "$HTML" "$tmp/Uzay_Yarisi_Guncel_Oynanabilir.html"
+          fi
+          echo "CANONICAL_SYNC source=$SOURCE main=$sync sha256=$sha"
           echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/playable-html-current/Uzay_Yarisi_Guncel_Oynanabilir.html"
-
-# Rebuild the downloadable package after the 2026-12-01 Map 1 visual update.
