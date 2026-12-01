@@ -1,0 +1,67 @@
+name: Apply Map1 yellow-guide removal once
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/map1-yellow-guide-removal-once.yml
+permissions:
+  contents: write
+jobs:
+  remove-yellow-guides:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Remove yellow visuals only
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("index.html")
+          source=p.read_text(encoding="utf-8")
+          old="corridorGuideGroup.add(new THREE.Line(geo,material));"
+          assert source.count(old)==1, "Expected exactly one boundary line constructor"
+          replacement="""const guideLine=new THREE.Line(geo,material);
+                              // Sarı/turuncu kılavuz çizgileri görünmez; kırmızı tehlike sınırı kalır.
+                              // Önceden mevcut nesne sayısı, testler ve fizik aynı kalır.
+                              guideLine.visible=material!==boundaryHintMat;
+                              corridorGuideGroup.add(guideLine);"""
+          source=source.replace(old,replacement,1)
+          start="            // Keskin dönüşler öncesi kıvrımlara yönlendiren sarı-turuncu <<< ve >>> okları."
+          finish="        }\n        buildVisibleCorridor();"
+          assert source.count(start)==1
+          i=source.index(start)
+          j=source.index(finish,i)
+          block=source[i:j]
+          assert "const arrowMat" in block and "raceRoadGroup.add(new THREE.LineSegments" in block
+          source=source[:i]+"            // Sarı/turuncu viraj okları kaldırıldı; yol ve fizik korunur.\n"+source[j:]
+          assert "color:0xffd05b" not in source
+          assert "0xff6e67" in source
+          p.write_text(source,encoding="utf-8")
+          print("Map1 amber guide hidden, yellow turn arrows removed; red warning and physics intact")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          game=Path("index.html").read_text(encoding="utf-8")
+          scripts=re.findall(r'<script(?:\s+[^>]*)?>([\s\S]*?)</script>',game)
+          assert scripts
+          Path("/tmp/map1-no-yellow.js").write_text(max(scripts,key=len),encoding="utf-8")
+          assert "guideLine.visible=material!==boundaryHintMat" in game
+          assert "const arrowMat" not in game
+          PY
+          node --check /tmp/map1-no-yellow.js
+      - name: Commit original game source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && { echo "No change"; exit 1; }
+          git commit -m "Harita 1: remove amber guide strokes and yellow turn arrows"
+          git push origin HEAD:main
