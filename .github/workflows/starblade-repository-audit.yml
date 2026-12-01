@@ -1,0 +1,52 @@
+name: STARBLADE repository consolidation audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/starblade-repository-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inventory all remote branch tips and source divergence
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess as s, json, datetime, collections
+          def git(*a):
+              return s.check_output(['git',*a],text=True,errors='replace').strip()
+          main=git('rev-parse','origin/main')
+          fmt='%(refname:short)%09%(objectname)%09%(committerdate:iso-strict)%09%(subject)'
+          rows=[]
+          for line in git('for-each-ref','--format='+fmt,'refs/remotes/origin/').splitlines():
+              ref,sha,date,subject=line.split('\t',3)
+              if ref in ('origin/HEAD','origin/main'): continue
+              name=ref.removeprefix('origin/')
+              ancestor=s.run(['git','merge-base','--is-ancestor',sha,main]).returncode==0
+              row={'branch':name,'sha':sha,'date':date,'subject':subject,'ancestor':ancestor}
+              row['sameIndex']=git('rev-parse',sha+':index.html')==git('rev-parse',main+':index.html') if s.run(['git','cat-file','-e',sha+':index.html'],stderr=s.DEVNULL).returncode==0 else False
+              if not ancestor and date[:10]>='2026-11-26':
+                  base=git('merge-base',main,sha)
+                  row['mergeBase']=base
+                  row['uniqueFiles']=git('diff','--name-only',base,sha).splitlines()
+                  row['tipFiles']=git('diff-tree','--no-commit-id','--name-only','-r',sha).splitlines()
+              rows.append(row)
+          print('MAIN',main)
+          print('TOTAL_BRANCHES',len(rows)+1,'ANCESTORS',sum(x['ancestor'] for x in rows),'DIVERGED',sum(not x['ancestor'] for x in rows))
+          print('RECENT DIVERGED BRANCHES')
+          for row in sorted(rows,key=lambda x:x['date'],reverse=True):
+              if not row['ancestor'] and row['date'][:10]>='2026-11-26':
+                  row=dict(row)
+                  paths=row.pop('uniqueFiles',[])
+                  print(json.dumps(row,ensure_ascii=False),'UNIQUE_PATH_COUNT',len(paths),'UNIQUE_PATHS',json.dumps(paths if len(paths)<=35 else paths[:35],ensure_ascii=False))
+          with open('repository-audit.json','w') as f: json.dump({'main':main,'branches':rows},f,indent=2,ensure_ascii=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starblade-repository-audit
+          path: repository-audit.json
