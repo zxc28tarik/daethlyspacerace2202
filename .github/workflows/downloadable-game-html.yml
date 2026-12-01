@@ -44,3 +44,5 @@ jobs:
           gh release upload playable-html-current release/Uzay_Yarisi_Guncel_Oynanabilir.html --clobber
           gh release edit playable-html-current --notes "Güncel HTML oyun dosyası. Kaynak commit: $GITHUB_SHA" --latest=false
           echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/playable-html-current/Uzay_Yarisi_Guncel_Oynanabilir.html"
+
+# Rebuild the downloadable package after the 2026-12-01 Map 1 visual update.
