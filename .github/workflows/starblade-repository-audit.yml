@@ -38,6 +38,30 @@ jobs:
               rows.append(row)
           print('MAIN',main)
           print('TOTAL_BRANCHES',len(rows)+1,'ANCESTORS',sum(x['ancestor'] for x in rows),'DIVERGED',sum(not x['ancestor'] for x in rows))
+          import_refs=['origin/codex/map2-45-navigation-performance','origin/import/codex-2026-11-26','origin/codex-import-2026-11-26']
+          def is_ancestor(a,b):
+              return s.run(['git','merge-base','--is-ancestor',a,b],stdout=s.DEVNULL,stderr=s.DEVNULL).returncode==0
+          remaining=[]
+          imported=0
+          for row in rows:
+              if row['ancestor']: continue
+              covered=[ref for ref in import_refs if is_ancestor(row['sha'],ref)]
+              row['importHistory']=covered
+              if covered: imported+=1
+              else: remaining.append(row)
+          print('IMPORT_HISTORY_BRANCHES',imported,'REMAINING_DIVERGED',len(remaining))
+          for row in sorted(remaining,key=lambda x:x['date'],reverse=True):
+              # Skip intermediate snapshots if a later non-main branch contains their history.
+              descendants=[x['branch'] for x in remaining if x['sha']!=row['sha'] and is_ancestor(row['sha'],x['sha'])]
+              if descendants: continue
+              base=git('merge-base',main,row['sha'])
+              files=git('diff','--name-only',base,row['sha']).splitlines()
+              differs=git('diff','--name-only',main,row['sha']).splitlines()
+              print('INDEPENDENT_TIP',json.dumps({k:row[k] for k in ('branch','sha','date','subject','sameIndex')},ensure_ascii=False),'BASE',base,'FILES',len(files),'CURRENT_DIFF',len(differs),'TIP_PATHS',git('diff-tree','--no-commit-id','--name-only','-r',row['sha']).replace('\n',';'))
+          print('IMPORT_SNAPSHOT_CHECKS')
+          for ref in import_refs:
+              for path in ('index.html','assets','tools'):
+                  print(ref,path,git('rev-parse',ref+':'+path),git('rev-parse',main+':'+path))
           print('RECENT DIVERGED BRANCHES')
           for row in sorted(rows,key=lambda x:x['date'],reverse=True):
               if not row['ancestor'] and row['date'][:10]>='2026-11-26':
