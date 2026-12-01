@@ -1,0 +1,66 @@
+name: STARBLADE P0 active maps and seeded startup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'dist/Uzay_Yarisi_Guncel_Oynanabilir.html'
+      - 'tests/p0-active-map-startup.cjs'
+      - 'tests/map4-gfx01-offline.cjs'
+      - '.github/workflows/starblade-p0-active-maps.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'tests/p0-active-map-startup.cjs'
+      - 'tests/map4-gfx01-offline.cjs'
+      - '.github/workflows/starblade-p0-active-maps.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  active-maps:
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [map1, map2]
+        seed: [17, 41]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          npm install --no-save playwright@1.56.1 three@0.128.0 tailwindcss@3.4.17
+          npx playwright install chromium
+      - name: Retrieve exact pre-P8 reference (no substitution)
+        run: |
+          git fetch --no-tags --depth=1 origin 3b248eed143141752890e5a4fe3e514f655745fd
+          git show 3b248eed143141752890e5a4fe3e514f655745fd:index.html > p0-reference.html
+          test "$(git hash-object p0-reference.html)" = 360e7e6bc4b1c1fe0ce2272bf150b1cf7fe421ad
+      - run: node tools/build-gfx01-bundle.cjs
+      - name: Public menu, offline start, deterministic comparison
+        env:
+          MAP: ${{ matrix.map }}
+          SEED: ${{ matrix.seed }}
+          P0_BASELINE: p0-reference.html
+        run: node tests/p0-active-map-startup.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-${{ matrix.map }}-${{ matrix.seed }}
+          path: tests/p0-evidence/
+  map2-fallback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          npm install --no-save playwright@1.56.1 three@0.128.0 tailwindcss@3.4.17
+          npx playwright install chromium
+      - run: node tests/map2-50-no-world-fallback.cjs

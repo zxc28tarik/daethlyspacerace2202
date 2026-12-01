@@ -1,0 +1,53 @@
+name: STARBLADE P0 controlled full race reference
+on:
+  push:
+    branches: [main]
+    paths: [tests/p0-full-race.cjs, .github/workflows/starblade-p0-full-race.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  race:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {map: map1, scale: 1, seed: 17}
+          - {map: map1, scale: 1, seed: 41}
+          - {map: map2, scale: 1, seed: 17}
+          - {map: map2, scale: 1, seed: 41}
+          - {map: map2, scale: 3, seed: 17}
+          - {map: map2, scale: 3, seed: 41}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          npm install --no-save playwright@1.56.1 three@0.128.0 tailwindcss@3.4.17
+          npx playwright install chromium
+      - name: Exact pre-P8 original and actual current game
+        env:
+          MAP: ${{ matrix.map }}
+          SCALE: ${{ matrix.scale }}
+        run: |
+          git fetch --no-tags --depth=1 origin 3b248eed143141752890e5a4fe3e514f655745fd
+          git show 3b248eed143141752890e5a4fe3e514f655745fd:index.html > p0-base.html
+          test "$(git hash-object p0-base.html)" = 360e7e6bc4b1c1fe0ce2272bf150b1cf7fe421ad
+          echo "Testing current main source blob: $(git hash-object index.html)"
+          node -e 'const fs=require("fs"),assert=require("node:assert/strict");for(const [src,dst] of [["p0-base.html","p0-base-test.html"],["index.html","p0-candidate-test.html"]]){let s=fs.readFileSync(src,"utf8");if(process.env.MAP==="map2"&&process.env.SCALE==="1"){const old="const MAP2_SPEED_MULTIPLIER=3;";assert.equal(s.split(old).length,2);s=s.replace(old,"const MAP2_SPEED_MULTIPLIER=1;");}fs.writeFileSync(dst,s);}'
+      - name: Same-seed full controlled race (normal shield)
+        env:
+          MAP: ${{ matrix.map }}
+          SEED: ${{ matrix.seed }}
+          SCALE: ${{ matrix.scale }}
+        run: |
+          node --check tests/p0-full-race.cjs
+          node tests/p0-full-race.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-full-race-${{ matrix.map }}-${{ matrix.scale }}x-${{ matrix.seed }}
+          path: tests/p0-full-race-evidence/
