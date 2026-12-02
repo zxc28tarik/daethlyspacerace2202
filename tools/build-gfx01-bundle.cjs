@@ -1,4 +1,4 @@
-/* GFX-01: offline one-file distribution builder for the current index.html.
+/* GFX-01: offline one-file distribution builder for the canonical modular source.
  * Requires three@0.128.0 and tailwindcss@3.4.17 during build, NOT at runtime.
  */
 'use strict';
@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'..'),outdir=path.join(root,'dist');
 fs.mkdirSync(outdir,{recursive:true});
 const get=p=>fs.readFileSync(path.join(root,p),'utf8');
 const {makePack}=require('./gfx01-assets.cjs');
-const source=get('index.html'),threeJs=get('node_modules/three/build/three.min.js');
+const source=require('./assemble-source.cjs').writeSource(),threeJs=get('node_modules/three/build/three.min.js');
 const gltfLoader=get('node_modules/three/examples/js/loaders/GLTFLoader.js');
 const cssFile=path.join(outdir,'gfx01-tailwind.css');
 execFileSync(process.execPath,

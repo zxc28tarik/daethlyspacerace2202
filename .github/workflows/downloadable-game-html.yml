@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - index.html
+      - src/**
       - assets/**
       - tools/**
       - .github/workflows/downloadable-game-html.yml
@@ -35,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           source=$(git rev-parse HEAD)
-          fingerprint=$(git ls-tree HEAD index.html assets tools .github/workflows/downloadable-game-html.yml | sha256sum | cut -d' ' -f1)
+          fingerprint=$(git ls-tree HEAD src assets tools .github/workflows/downloadable-game-html.yml | sha256sum | cut -d' ' -f1)
           echo "source=$source" >> "$GITHUB_OUTPUT"
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
           sha=$(sha256sum "$HTML" | cut -d' ' -f1)
@@ -75,7 +76,7 @@ jobs:
           test "$(git rev-parse origin/main)" = "$SOURCE" || { echo "Main advanced during build; refusing stale publication."; exit 1; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "$HTML" "$MANIFEST"
+          git add index.html "$HTML" "$MANIFEST"
           if ! git diff --cached --quiet; then
             git commit -m "Synchronize canonical offline HTML and manifest [skip ci]"
             git push origin HEAD:main

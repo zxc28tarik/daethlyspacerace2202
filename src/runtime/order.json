@@ -1,0 +1,21 @@
+[
+  "src/runtime/settings-audio.js",
+  "src/runtime/core-routes.js",
+  "src/runtime/map4/world-terrain.js",
+  "src/runtime/map4/industrial-art.js",
+  "src/runtime/map4/district-art.js",
+  "src/runtime/map4/warfront.js",
+  "src/runtime/map2-library-and-world-visibility.js",
+  "src/runtime/map1/obstacles.js",
+  "src/runtime/map2/city-course.js",
+  "src/runtime/course-interactions.js",
+  "src/runtime/ships-and-effects.js",
+  "src/runtime/hunter-targets.js",
+  "src/runtime/rival-ai.js",
+  "src/runtime/weapons-and-particles.js",
+  "src/runtime/flight-simulation.js",
+  "src/runtime/targeting-and-warnings.js",
+  "src/runtime/hud-results-input.js",
+  "src/runtime/menu-and-session.js",
+  "src/runtime/frame-loop.js"
+]
