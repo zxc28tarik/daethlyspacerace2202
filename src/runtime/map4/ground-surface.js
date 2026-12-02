@@ -1,7 +1,6 @@
         function h4WorldPosition(progress,side=0,altitude=0) {
             const frame=getRaceFrameAtDistance(progress);
-            return frame.center.clone().addScaledVector(frame.right,side)
-                .addScaledVector(frame.up,altitude);
+            return courseFramePosition(frame,side,altitude);
         }
 
         // GFX04 battlefield albedo: low-frequency, tileable war-dust colour

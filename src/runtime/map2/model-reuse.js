@@ -5,16 +5,16 @@
 
         const map2FrameMatrix=(d,side=0,up=0)=>{
             const f=getRaceFrameAtDistance(d);
-            const pos=f.center.clone().addScaledVector(f.right,side).addScaledVector(f.up,up);
-            const m=new THREE.Matrix4().makeBasis(f.right,f.up,f.tangent.clone().negate());
+            const pos=courseFramePosition(f,side,up);
+            const m=courseFrameBasis(f);
             m.setPosition(pos);return m;
         };
 
         const map4SourceFrameMatrix=(d)=>{
             // The original source uses the shared Map1/Map4 curve and current nominal scale.
             const f=sampleRaceFrame(raceRouteCurve,RACE_ROUTE_NOMINAL_DISTANCE,d);
-            const pos=f.center.clone().addScaledVector(f.right,0).addScaledVector(f.up,0);
-            const m=new THREE.Matrix4().makeBasis(f.right,f.up,f.tangent.clone().negate());
+            const pos=courseFramePosition(f,0,0);
+            const m=courseFrameBasis(f);
             m.setPosition(pos);
             return m;
         };

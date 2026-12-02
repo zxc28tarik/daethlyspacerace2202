@@ -1,3 +1,7 @@
+        const RACE_BOUNDARY_DEFAULTS=Object.freeze({boundaryLevel: 0,boundaryFactor: 1,boundaryDamageRate: 0,boundarySide: 'NONE',boundaryDamageTotal: 0});
+        const RACE_BONUS_TIMER_DEFAULTS=Object.freeze({itemTurboTimer: 0,powerShieldTimer: 0});
+        function createRaceItemCounts(){return {HYPER_TURBO:0, SHIELD:0, ENERGY:0};}
+
         const state = {
             activeMap: MAP_MODES.MAP1,
             hunterKills: 0,
@@ -48,18 +52,13 @@
             cameraMode: 'TURRET', // 'TURRET' (Köşe Silahlar) veya 'CHASE' (3. Şahıs GeoSword)
             wallCooldown: 0,
             wallFlash: 0,
-            boundaryLevel: 0,
-            boundaryFactor: 1,
-            boundaryDamageRate: 0,
-            boundarySide: 'NONE',
-            boundaryDamageTotal: 0,
+            ...RACE_BOUNDARY_DEFAULTS,
             asteroidHits: 0,
             shipContacts: 0,
             wallContacts: 0,
 
             // AI-14: Parkur içeriği, bölge zamanları ve yakın geçiş ödülleri
-            itemTurboTimer: 0,
-            powerShieldTimer: 0,
+            ...RACE_BONUS_TIMER_DEFAULTS,
             powerUpsCollected: 0,
             barrierHits: 0,
             lastPowerUp: '',
@@ -95,7 +94,7 @@
             boostEnergySpent: 0,
             itemEnergyGained: 0,
             itemEnergyWasted: 0,
-            itemCounts: {HYPER_TURBO:0, SHIELD:0, ENERGY:0},
+            itemCounts: createRaceItemCounts(),
             laserBlockedNoEnergy: 0,
             lowEnergyAlertCooldown: 0,
             gunSide: 0,

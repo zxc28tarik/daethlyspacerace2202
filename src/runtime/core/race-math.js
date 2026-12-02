@@ -15,3 +15,18 @@
             return {routeProgress:ship.routeProgress,laneX:ship.laneX,laneY:ship.laneY};
         }
 
+        function courseFramePosition(frame,side,altitude,target=frame.center.clone()){
+            return target.copy(frame.center).addScaledVector(frame.right,side).addScaledVector(frame.up,altitude);
+        }
+
+        function courseFrameBasis(frame){
+            return new THREE.Matrix4().makeBasis(frame.right,frame.up,frame.tangent.clone().negate());
+        }
+
+        function makeCourseLocalGroup(progress, laneX, laneY) {
+            const frame = getRaceFrameAtDistance(progress);
+            const group = new THREE.Group();
+            courseFramePosition(frame,laneX,laneY,group.position);
+            group.quaternion.setFromRotationMatrix(courseFrameBasis(frame));
+            return group;
+        }

@@ -46,7 +46,7 @@
             state.boostEnergySpent = 0;
             state.itemEnergyGained = 0;
             state.itemEnergyWasted = 0;
-            state.itemCounts = {HYPER_TURBO:0, SHIELD:0, ENERGY:0};
+            state.itemCounts = createRaceItemCounts();
             state.laserBlockedNoEnergy = 0;
             state.lowEnergyAlertCooldown = 0;
             state.lockedTarget = null;
@@ -56,11 +56,7 @@
             state.rank = 1;
             state.wallCooldown = 0;
             state.wallFlash = 0;
-            state.boundaryLevel = 0;
-            state.boundaryFactor = 1;
-            state.boundaryDamageRate = 0;
-            state.boundarySide = 'NONE';
-            state.boundaryDamageTotal = 0;
+            Object.assign(state,RACE_BOUNDARY_DEFAULTS);
             state.draftStrength = 0;
             state.draftEnergyEarned = 0;
             state.lastTelemetryTick = -1;
@@ -71,8 +67,7 @@
             state.lastCourseImpactAt = -Infinity;
             state.shipContacts = 0;
             state.wallContacts = 0;
-            state.itemTurboTimer = 0;
-            state.powerShieldTimer = 0;
+            Object.assign(state,RACE_BONUS_TIMER_DEFAULTS);
             state.powerUpsCollected = 0;
             state.barrierHits = 0;
             state.lastPowerUp = '';

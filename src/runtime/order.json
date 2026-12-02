@@ -65,7 +65,6 @@
   "src/runtime/map1/race-markers-and-contact-cues.js",
   "src/runtime/map1/course-blueprints.js",
   "src/runtime/course/corridor-rules.js",
-  "src/runtime/course/local-frame.js",
   "src/runtime/map1/hazard-materials.js",
   "src/runtime/map1/barriers-and-pickups.js",
   "src/runtime/map1/derelict-gates.js",
