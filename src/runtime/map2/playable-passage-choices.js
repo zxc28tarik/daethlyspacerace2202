@@ -13,8 +13,7 @@
                 CORRIDOR:'CANYON'
             })[style]||'CANYON';
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const roleCounts={};
             const complexes=[];
             let playableDual=0,playableTriple=0,rejectedBranches=0,gateConflicts=0;

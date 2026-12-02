@@ -4,8 +4,7 @@
             const road=window.starbladeMap2BuildingRoad;
             if(!route?.modules?.length||!chains?.chains?.length||!road?.groups?.length||!road?.knots?.length)return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const selectedChains=chains.chains
                 .filter(c=>c.span>=10000)
                 .slice(0,6);
@@ -136,7 +135,7 @@
                     if(s[mid].d<=d)lo=mid;else hi=mid;
                 }
                 const a=s[lo],b=s[hi];
-                const t=THREE.MathUtils.clamp((d-a.d)/Math.max(1,b.d-a.d),0,1);
+                const t=courseInterpolationFraction(d,a.d,b.d);
                 return {
                     dx:THREE.MathUtils.lerp(a.dx,b.dx,t),
                     dy:THREE.MathUtils.lerp(a.dy,b.dy,t)

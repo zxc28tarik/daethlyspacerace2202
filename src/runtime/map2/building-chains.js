@@ -17,7 +17,7 @@
                 let hi=1;
                 while(hi<knots.length&&knots[hi].distance<d)hi++;
                 const a=knots[hi-1],b=knots[hi];
-                const t=THREE.MathUtils.clamp((d-a.distance)/Math.max(1,b.distance-a.distance),0,1);
+                const t=courseInterpolationFraction(d,a.distance,b.distance);
                 const smooth=t*t*(3-2*t);
                 return {
                     x:THREE.MathUtils.lerp(a.x,b.x,smooth),
@@ -34,8 +34,7 @@
             const pb=map2PreferredGateOpening(b,next);
             if(a===b)return {x:pa.x,y:pa.y};
 
-            const span=Math.max(1,b.distance-a.distance);
-            const t=THREE.MathUtils.clamp((d-a.distance)/span,0,1);
+            const t=courseInterpolationFraction(d,a.distance,b.distance);
             const baseX=THREE.MathUtils.lerp(pa.x,pb.x,t);
             const baseY=THREE.MathUtils.lerp(pa.y,pb.y,t);
 
@@ -66,6 +65,9 @@
             });
             return roots;
         };
+        function map2BuildingRootIndex(roots=map2ExactBuildingRoots()){
+            return new Map(roots.map(r=>[r.name,r]));
+        }
         // MAP2-19: BUILDINGS ARE THE ROAD.
         // The hidden route spline is now only a technical progress backbone.
         // In TECH sectors the visible/traversable course is defined by real
