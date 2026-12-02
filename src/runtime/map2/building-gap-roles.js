@@ -15,8 +15,7 @@
                 .slice().sort((a,b)=>a.d-b.d);
             if(groups.length<(override?1:12))return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
 
             const scanOpenings=g=>{
                 const groupRoots=(g.rootNames||[]).map(n=>rootByName.get(n)).filter(Boolean);

@@ -15,8 +15,7 @@
             };
             const goldenNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
             const assignedNames=new Set(goldenNames);
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const physical=window.starbladeMap2BuildingColliders||[];
             const partitions=[];
             for(const g of pending){

@@ -3,8 +3,7 @@
             const route=window.starbladeMap2ThroughRoute;
             if(!road?.groups?.length||!road?.knots?.length||!route?.modules?.length)return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const rows=[];
             const median=arr=>{
                 if(!arr.length)return NaN;

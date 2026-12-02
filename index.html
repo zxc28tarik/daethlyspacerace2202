@@ -4218,6 +4218,20 @@
             group.quaternion.setFromRotationMatrix(courseFrameBasis(frame));
             return group;
         }
+
+        function courseInterpolationFraction(distance,from,to){
+            return THREE.MathUtils.clamp((distance-from)/Math.max(1,to-from),0,1);
+        }
+
+        // First anchor at or beyond distance; callers handle both endpoint cases.
+        function courseAnchorUpperIndex(anchors,distance){
+            let lo=1,hi=anchors.length-1;
+            while(lo<hi){
+                const mid=(lo+hi)>>>1;
+                if(anchors[mid].distance<distance)lo=mid+1;else hi=mid;
+            }
+            return hi;
+        }
         // 50 km, 5 ayrı bölgeden oluşan gerçek 3D yarış yolu. Z her noktada geriye akar;
         // dönüşler hem yatay hem dikey olduğundan parkur bir kopyala-yapıştır düzlüğü değildir.
         const raceRouteControlPoints = [];
@@ -15064,6 +15078,24 @@
             return Math.abs(yaw);
         };
 
+
+        // Refresh collision bounds after rotating an existing authored building.
+        function map2RefreshBuildingCollider(o,rootByName){
+            const root=rootByName.get(o.sourceRoot);
+            if(!root||!o.mesh)return;
+            root.updateMatrixWorld(true);
+            const box=new THREE.Box3().setFromObject(o.mesh);
+            if(box.isEmpty())return;
+            const d=Number(o.routeProgress);
+            if(!Number.isFinite(d))return;
+            const q=map2ProjectedBoxAt(box,d);
+            o.laneX=(q.minX+q.maxX)*.5;
+            o.laneY=(q.minY+q.maxY)*.5;
+            o.halfX=Math.min(215,Math.max(22,(q.maxX-q.minX)*.5*.78));
+            o.halfY=Math.min(205,Math.max(22,(q.maxY-q.minY)*.5*.78));
+            o.halfDepth=Math.min(230,Math.max(10,(q.maxZ-q.minZ)*.5*.72));
+            o.radius=Math.hypot(o.halfX,o.halfY,o.halfDepth);
+        }
         // Reusable architectural route scoring and classification.
         const map2PreferredGateOpening=(gate,index)=>{
             if(!gate||!gate.openings?.length)return {x:0,y:-60};
@@ -16737,7 +16769,7 @@
                 let hi=1;
                 while(hi<knots.length&&knots[hi].distance<d)hi++;
                 const a=knots[hi-1],b=knots[hi];
-                const t=THREE.MathUtils.clamp((d-a.distance)/Math.max(1,b.distance-a.distance),0,1);
+                const t=courseInterpolationFraction(d,a.distance,b.distance);
                 const smooth=t*t*(3-2*t);
                 return {
                     x:THREE.MathUtils.lerp(a.x,b.x,smooth),
@@ -16754,8 +16786,7 @@
             const pb=map2PreferredGateOpening(b,next);
             if(a===b)return {x:pa.x,y:pa.y};
 
-            const span=Math.max(1,b.distance-a.distance);
-            const t=THREE.MathUtils.clamp((d-a.distance)/span,0,1);
+            const t=courseInterpolationFraction(d,a.distance,b.distance);
             const baseX=THREE.MathUtils.lerp(pa.x,pb.x,t);
             const baseY=THREE.MathUtils.lerp(pa.y,pb.y,t);
 
@@ -16786,6 +16817,9 @@
             });
             return roots;
         };
+        function map2BuildingRootIndex(roots=map2ExactBuildingRoots()){
+            return new Map(roots.map(r=>[r.name,r]));
+        }
         // MAP2-19: BUILDINGS ARE THE ROAD.
         // The hidden route spline is now only a technical progress backbone.
         // In TECH sectors the visible/traversable course is defined by real
@@ -18047,8 +18081,7 @@
             const road=window.starbladeMap2BuildingRoad;
             if(!route?.modules?.length||!chains?.chains?.length||!road?.groups?.length||!road?.knots?.length)return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const selectedChains=chains.chains
                 .filter(c=>c.span>=10000)
                 .slice(0,6);
@@ -18179,7 +18212,7 @@
                     if(s[mid].d<=d)lo=mid;else hi=mid;
                 }
                 const a=s[lo],b=s[hi];
-                const t=THREE.MathUtils.clamp((d-a.d)/Math.max(1,b.d-a.d),0,1);
+                const t=courseInterpolationFraction(d,a.d,b.d);
                 return {
                     dx:THREE.MathUtils.lerp(a.dx,b.dx,t),
                     dy:THREE.MathUtils.lerp(a.dy,b.dy,t)
@@ -18310,8 +18343,7 @@
             const route=window.starbladeMap2ThroughRoute;
             if(!road?.groups?.length||!road?.knots?.length||!route?.modules?.length)return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const rows=[];
             const median=arr=>{
                 if(!arr.length)return NaN;
@@ -18559,26 +18591,11 @@
             if(!play?.complexes?.length||!gap?.blocks?.length||!physical.length)return null;
 
             const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex(roots);
             let shapedRoots=0,rejectedRoots=0,maxYaw=0;
             const rows=[];
 
-            const refreshCollider=o=>{
-                const root=rootByName.get(o.sourceRoot);
-                if(!root||!o.mesh)return;
-                root.updateMatrixWorld(true);
-                const box=new THREE.Box3().setFromObject(o.mesh);
-                if(box.isEmpty())return;
-                const d=Number(o.routeProgress);
-                if(!Number.isFinite(d))return;
-                const q=map2ProjectedBoxAt(box,d);
-                o.laneX=(q.minX+q.maxX)*.5;
-                o.laneY=(q.minY+q.maxY)*.5;
-                o.halfX=Math.min(215,Math.max(22,(q.maxX-q.minX)*.5*.78));
-                o.halfY=Math.min(205,Math.max(22,(q.maxY-q.minY)*.5*.78));
-                o.halfDepth=Math.min(230,Math.max(10,(q.maxZ-q.minZ)*.5*.72));
-                o.radius=Math.hypot(o.halfX,o.halfY,o.halfDepth);
-            };
+            const refreshCollider=o=>map2RefreshBuildingCollider(o,rootByName);
             const refreshRoot=name=>{
                 physical.filter(o=>o.sourceRoot===name).forEach(refreshCollider);
             };
@@ -18773,7 +18790,7 @@
                     let i=1;
                     while(i<n.length-1&&n[i].routeProgress<d)i++;
                     const a=n[i-1],b=n[i];
-                    const t=THREE.MathUtils.clamp((d-a.routeProgress)/Math.max(1,b.routeProgress-a.routeProgress),0,1);
+                    const t=courseInterpolationFraction(d,a.routeProgress,b.routeProgress);
                     return {x:THREE.MathUtils.lerp(a.laneX,b.laneX,t),y:THREE.MathUtils.lerp(a.laneY,b.laneY,t)};
                 };
                 const commonStart=Math.max(...complex.passages.map(p=>p.start));
@@ -18860,8 +18877,7 @@
                 .slice().sort((a,b)=>a.d-b.d);
             if(groups.length<(override?1:12))return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
 
             const scanOpenings=g=>{
                 const groupRoots=(g.rootNames||[]).map(n=>rootByName.get(n)).filter(Boolean);
@@ -19091,8 +19107,7 @@
                 CORRIDOR:'CANYON'
             })[style]||'CANYON';
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const roleCounts={};
             const complexes=[];
             let playableDual=0,playableTriple=0,rejectedBranches=0,gateConflicts=0;
@@ -19246,30 +19261,12 @@
             const physical=window.starbladeMap2BuildingColliders||[];
             if(!sys?.blocks?.length||!physical.length)return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const chaos=sys.blocks.filter(b=>b.buildingRole==='CHAOS_CLUSTER'||b.style==='CHAOS');
             const rows=[];
             let rotatedRoots=0,rejectedRoots=0,maxYaw=0;
 
-            const refreshCollider=o=>{
-                const root=rootByName.get(o.sourceRoot);
-                if(!root||!o.mesh)return;
-                root.updateMatrixWorld(true);
-                const box=new THREE.Box3().setFromObject(o.mesh);
-                if(box.isEmpty())return;
-                // Keep the collider in its authored longitudinal section.
-                // Controlled chaos changes building angle, not course ownership.
-                const d=Number(o.routeProgress);
-                if(!Number.isFinite(d))return;
-                const q=map2ProjectedBoxAt(box,d);
-                o.laneX=(q.minX+q.maxX)*.5;
-                o.laneY=(q.minY+q.maxY)*.5;
-                o.halfX=Math.min(215,Math.max(22,(q.maxX-q.minX)*.5*.78));
-                o.halfY=Math.min(205,Math.max(22,(q.maxY-q.minY)*.5*.78));
-                o.halfDepth=Math.min(230,Math.max(10,(q.maxZ-q.minZ)*.5*.72));
-                o.radius=Math.hypot(o.halfX,o.halfY,o.halfDepth);
-            };
+            const refreshCollider=o=>map2RefreshBuildingCollider(o,rootByName);
             const refreshRootColliders=name=>{
                 physical.filter(o=>o.sourceRoot===name).forEach(refreshCollider);
             };
@@ -19457,8 +19454,7 @@
             };
             const goldenNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
             const assignedNames=new Set(goldenNames);
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const physical=window.starbladeMap2BuildingColliders||[];
             const partitions=[];
             for(const g of pending){
@@ -19622,7 +19618,7 @@
             if(!golden||!full||!play)return null;
             const physical=window.starbladeMap2BuildingColliders||[];
             const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex(roots);
             const pilotNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
             const complexes=[...play.complexes,...full.extraComplexes];
             const blocks=[...golden.blocks,...full.extraBlocks].sort((a,b)=>a.from-b.from);
@@ -21210,10 +21206,9 @@
                 return {distance:d,x:a.x,y:a.y,moduleId:a.moduleId||null,role:a.role||null};
             }
             // MAP2-45: logarithmic lookup in the ordered, validated route anchors.
-            let lo=1,hi=anchors.length-1;
-            while(lo<hi){const mid=(lo+hi)>>>1;if(anchors[mid].distance<d)lo=mid+1;else hi=mid;}
+            const hi=courseAnchorUpperIndex(anchors,d);
             const a=anchors[hi-1],b=anchors[hi];
-            const t=THREE.MathUtils.clamp((d-a.distance)/Math.max(1,b.distance-a.distance),0,1);
+            const t=courseInterpolationFraction(d,a.distance,b.distance);
             const smooth=t*t*(3-2*t);
             const finalCity=d>=MAP2_SPEEDWAY.to&&(a.kind||b.kind);
             const module=finalCity
@@ -21342,9 +21337,7 @@
             while(hi<nodes.length&&nodes[hi].routeProgress<d)hi++;
             if(hi>=nodes.length)hi=nodes.length-1;
             const a=nodes[Math.max(0,hi-1)],b=nodes[hi];
-            const t=THREE.MathUtils.clamp(
-                (d-a.routeProgress)/Math.max(1,b.routeProgress-a.routeProgress),0,1
-            );
+            const t=courseInterpolationFraction(d,a.routeProgress,b.routeProgress);
             // Linear interpolation stays inside the physically validated segment.
             return {
                 ...basePlan,

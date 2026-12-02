@@ -16,10 +16,9 @@
                 return {distance:d,x:a.x,y:a.y,moduleId:a.moduleId||null,role:a.role||null};
             }
             // MAP2-45: logarithmic lookup in the ordered, validated route anchors.
-            let lo=1,hi=anchors.length-1;
-            while(lo<hi){const mid=(lo+hi)>>>1;if(anchors[mid].distance<d)lo=mid+1;else hi=mid;}
+            const hi=courseAnchorUpperIndex(anchors,d);
             const a=anchors[hi-1],b=anchors[hi];
-            const t=THREE.MathUtils.clamp((d-a.distance)/Math.max(1,b.distance-a.distance),0,1);
+            const t=courseInterpolationFraction(d,a.distance,b.distance);
             const smooth=t*t*(3-2*t);
             const finalCity=d>=MAP2_SPEEDWAY.to&&(a.kind||b.kind);
             const module=finalCity
@@ -148,9 +147,7 @@
             while(hi<nodes.length&&nodes[hi].routeProgress<d)hi++;
             if(hi>=nodes.length)hi=nodes.length-1;
             const a=nodes[Math.max(0,hi-1)],b=nodes[hi];
-            const t=THREE.MathUtils.clamp(
-                (d-a.routeProgress)/Math.max(1,b.routeProgress-a.routeProgress),0,1
-            );
+            const t=courseInterpolationFraction(d,a.routeProgress,b.routeProgress);
             // Linear interpolation stays inside the physically validated segment.
             return {
                 ...basePlan,

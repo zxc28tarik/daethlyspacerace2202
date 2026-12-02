@@ -5,26 +5,11 @@
             if(!play?.complexes?.length||!gap?.blocks?.length||!physical.length)return null;
 
             const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex(roots);
             let shapedRoots=0,rejectedRoots=0,maxYaw=0;
             const rows=[];
 
-            const refreshCollider=o=>{
-                const root=rootByName.get(o.sourceRoot);
-                if(!root||!o.mesh)return;
-                root.updateMatrixWorld(true);
-                const box=new THREE.Box3().setFromObject(o.mesh);
-                if(box.isEmpty())return;
-                const d=Number(o.routeProgress);
-                if(!Number.isFinite(d))return;
-                const q=map2ProjectedBoxAt(box,d);
-                o.laneX=(q.minX+q.maxX)*.5;
-                o.laneY=(q.minY+q.maxY)*.5;
-                o.halfX=Math.min(215,Math.max(22,(q.maxX-q.minX)*.5*.78));
-                o.halfY=Math.min(205,Math.max(22,(q.maxY-q.minY)*.5*.78));
-                o.halfDepth=Math.min(230,Math.max(10,(q.maxZ-q.minZ)*.5*.72));
-                o.radius=Math.hypot(o.halfX,o.halfY,o.halfDepth);
-            };
+            const refreshCollider=o=>map2RefreshBuildingCollider(o,rootByName);
             const refreshRoot=name=>{
                 physical.filter(o=>o.sourceRoot===name).forEach(refreshCollider);
             };
@@ -219,7 +204,7 @@
                     let i=1;
                     while(i<n.length-1&&n[i].routeProgress<d)i++;
                     const a=n[i-1],b=n[i];
-                    const t=THREE.MathUtils.clamp((d-a.routeProgress)/Math.max(1,b.routeProgress-a.routeProgress),0,1);
+                    const t=courseInterpolationFraction(d,a.routeProgress,b.routeProgress);
                     return {x:THREE.MathUtils.lerp(a.laneX,b.laneX,t),y:THREE.MathUtils.lerp(a.laneY,b.laneY,t)};
                 };
                 const commonStart=Math.max(...complex.passages.map(p=>p.start));

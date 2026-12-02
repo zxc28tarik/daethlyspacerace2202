@@ -30,3 +30,17 @@
             group.quaternion.setFromRotationMatrix(courseFrameBasis(frame));
             return group;
         }
+
+        function courseInterpolationFraction(distance,from,to){
+            return THREE.MathUtils.clamp((distance-from)/Math.max(1,to-from),0,1);
+        }
+
+        // First anchor at or beyond distance; callers handle both endpoint cases.
+        function courseAnchorUpperIndex(anchors,distance){
+            let lo=1,hi=anchors.length-1;
+            while(lo<hi){
+                const mid=(lo+hi)>>>1;
+                if(anchors[mid].distance<distance)lo=mid+1;else hi=mid;
+            }
+            return hi;
+        }

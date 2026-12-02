@@ -3,30 +3,12 @@
             const physical=window.starbladeMap2BuildingColliders||[];
             if(!sys?.blocks?.length||!physical.length)return null;
 
-            const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex();
             const chaos=sys.blocks.filter(b=>b.buildingRole==='CHAOS_CLUSTER'||b.style==='CHAOS');
             const rows=[];
             let rotatedRoots=0,rejectedRoots=0,maxYaw=0;
 
-            const refreshCollider=o=>{
-                const root=rootByName.get(o.sourceRoot);
-                if(!root||!o.mesh)return;
-                root.updateMatrixWorld(true);
-                const box=new THREE.Box3().setFromObject(o.mesh);
-                if(box.isEmpty())return;
-                // Keep the collider in its authored longitudinal section.
-                // Controlled chaos changes building angle, not course ownership.
-                const d=Number(o.routeProgress);
-                if(!Number.isFinite(d))return;
-                const q=map2ProjectedBoxAt(box,d);
-                o.laneX=(q.minX+q.maxX)*.5;
-                o.laneY=(q.minY+q.maxY)*.5;
-                o.halfX=Math.min(215,Math.max(22,(q.maxX-q.minX)*.5*.78));
-                o.halfY=Math.min(205,Math.max(22,(q.maxY-q.minY)*.5*.78));
-                o.halfDepth=Math.min(230,Math.max(10,(q.maxZ-q.minZ)*.5*.72));
-                o.radius=Math.hypot(o.halfX,o.halfY,o.halfDepth);
-            };
+            const refreshCollider=o=>map2RefreshBuildingCollider(o,rootByName);
             const refreshRootColliders=name=>{
                 physical.filter(o=>o.sourceRoot===name).forEach(refreshCollider);
             };

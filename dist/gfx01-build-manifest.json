@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "gameSource": "index.html",
   "buildFile": "Uzay_Yarisi_Guncel_Oynanabilir.html",
-  "buildSha256": "0f39a102a009812ac66e2d5261fdc9497deb3ee322a03754462b1e255cabf7b7",
-  "bundleBytes": 14252955,
+  "buildSha256": "31b1b5c07fe96564813785aa0b406de8dbcbd0ac226933d5a5e4a2b8b7470268",
+  "bundleBytes": 14252175,
   "assets": {
     "canyon_arch": {
       "mime": "model/gltf-binary",
@@ -213,7 +213,7 @@
     "remoteFonts": false
   },
   "caveat": "Sample assets are original procedural GLB test fixtures, not final artist-made assets.",
-  "sourceFingerprint": "7dd7a5038f197fcfd22f34adddfde0c51e89c48d99047eb79b063e430495307a",
+  "sourceFingerprint": "58c9a2c5ae0bfc9888f2dd432dd05a6ee12b65e7ac5eb55fef110c9587722656",
   "sourceIdentityVersion": 2,
-  "indexSha256": "86729e6508fda85fdf74333f298845b00f5cdb9e38d95bacd330dac2dd7d7150"
+  "indexSha256": "18e40694e1c2df26a35bfcc9d093f319fbefde603e8aef4fb7462057c4583bd9"
 }

@@ -136,3 +136,21 @@
             return Math.abs(yaw);
         };
 
+
+        // Refresh collision bounds after rotating an existing authored building.
+        function map2RefreshBuildingCollider(o,rootByName){
+            const root=rootByName.get(o.sourceRoot);
+            if(!root||!o.mesh)return;
+            root.updateMatrixWorld(true);
+            const box=new THREE.Box3().setFromObject(o.mesh);
+            if(box.isEmpty())return;
+            const d=Number(o.routeProgress);
+            if(!Number.isFinite(d))return;
+            const q=map2ProjectedBoxAt(box,d);
+            o.laneX=(q.minX+q.maxX)*.5;
+            o.laneY=(q.minY+q.maxY)*.5;
+            o.halfX=Math.min(215,Math.max(22,(q.maxX-q.minX)*.5*.78));
+            o.halfY=Math.min(205,Math.max(22,(q.maxY-q.minY)*.5*.78));
+            o.halfDepth=Math.min(230,Math.max(10,(q.maxZ-q.minZ)*.5*.72));
+            o.radius=Math.hypot(o.halfX,o.halfY,o.halfDepth);
+        }

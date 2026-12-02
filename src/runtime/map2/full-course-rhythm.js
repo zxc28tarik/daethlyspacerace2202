@@ -5,7 +5,7 @@
             if(!golden||!full||!play)return null;
             const physical=window.starbladeMap2BuildingColliders||[];
             const roots=map2ExactBuildingRoots();
-            const rootByName=new Map(roots.map(r=>[r.name,r]));
+            const rootByName=map2BuildingRootIndex(roots);
             const pilotNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
             const complexes=[...play.complexes,...full.extraComplexes];
             const blocks=[...golden.blocks,...full.extraBlocks].sort((a,b)=>a.from-b.from);
