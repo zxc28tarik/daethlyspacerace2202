@@ -262,7 +262,7 @@
             return summary;
         };
 
-        const map2GroundArchitecturalRoute=(map2VisualMats)=>{
+        const map2GroundArchitecturalRoute=({map2VisualMats,addVisualBlock})=>{
             const road=window.starbladeMap2BuildingRoad;
             const route=window.starbladeMap2ThroughRoute;
             if(!road?.groups?.length||!road?.knots?.length||!route?.modules?.length)return null;

@@ -14,9 +14,7 @@
                     r.vx = 0;
                     r.vy = 0;
                     const finFrame = getRaceFrameAtDistance(r.routeProgress);
-                    r.mesh.position.copy(finFrame.center)
-                        .addScaledVector(finFrame.right, r.laneX)
-                        .addScaledVector(finFrame.up, r.laneY);
+                    courseFramePosition(finFrame,r.laneX,r.laneY,r.mesh.position);
                     const finLookTarget = r.mesh.position.clone().addScaledVector(finFrame.tangent, 60);
                     r.mesh.up.copy(finFrame.up);
                     r.mesh.lookAt(finLookTarget);
@@ -59,9 +57,7 @@
 
                 // Rota çerçevesini al ve rakibin dünya konumunu hesapla: center + right * laneX + up * laneY
                 const rFrame = getRaceFrameAtDistance(r.routeProgress);
-                r.mesh.position.copy(rFrame.center)
-                    .addScaledVector(rFrame.right, r.laneX)
-                    .addScaledVector(rFrame.up, r.laneY);
+                courseFramePosition(rFrame,r.laneX,r.laneY,r.mesh.position);
 
                 if (r.speedTrailGroup) {
                     r.speedTrailGroup.visible =

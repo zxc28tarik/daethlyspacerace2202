@@ -1,3 +1,15 @@
+        // Both avoidance and overtaking scan the same ordered direction set.
+        const RIVAL_LANE_DIRECTIONS=Object.freeze([
+                { x: 1, y: 0 },
+                { x: -1, y: 0 },
+                { x: 0, y: 1 },
+                { x: 0, y: -1 },
+                { x: 0.707, y: 0.707 },
+                { x: -0.707, y: 0.707 },
+                { x: 0.707, y: -0.707 },
+                { x: -0.707, y: -0.707 }
+        ].map(Object.freeze));
+
         function updateRivalHazardAvoidance(r, raceHazards, lookAheadDist, safetyMargin, maxSafeRadius, gateAhead) {
             // C.1 — Önündeki Aktif Asteroitleri Algılama ve Bilinçli Kaçınma Kararı (En Yüksek Öncelik)
             let mostUrgentThreat = null;
@@ -60,16 +72,7 @@
                     const ay = mostUrgentThreat.predY;
                     const evadeRadius = mostUrgentThreat.dangerRadius + 24;
 
-                    const candidateDirs = [
-                        { x: 1, y: 0 },
-                        { x: -1, y: 0 },
-                        { x: 0, y: 1 },
-                        { x: 0, y: -1 },
-                        { x: 0.707, y: 0.707 },
-                        { x: -0.707, y: 0.707 },
-                        { x: 0.707, y: -0.707 },
-                        { x: -0.707, y: -0.707 }
-                    ];
+                    const candidateDirs = RIVAL_LANE_DIRECTIONS;
 
                     let bestX = r.targetX;
                     let bestY = r.targetY;
@@ -165,16 +168,7 @@
                 const by = blockingCompetitor.laneY;
                 const passOffset = competitorClearance + (r.profile === 'CAUTIOUS' ? 28 : 20);
 
-                const passDirs = [
-                    { x: 1, y: 0 },
-                    { x: -1, y: 0 },
-                    { x: 0, y: 1 },
-                    { x: 0, y: -1 },
-                    { x: 0.707, y: 0.707 },
-                    { x: -0.707, y: 0.707 },
-                    { x: 0.707, y: -0.707 },
-                    { x: -0.707, y: -0.707 }
-                ];
+                const passDirs = RIVAL_LANE_DIRECTIONS;
 
                 let bestPassX = r.targetX;
                 let bestPassY = r.targetY;

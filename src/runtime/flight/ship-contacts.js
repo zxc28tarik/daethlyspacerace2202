@@ -2,9 +2,7 @@
         const shipContactTimes = new Map();
         function positionRacerOnRoute(r) {
             const f = getRaceFrameAtDistance(r.routeProgress);
-            r.mesh.position.copy(f.center)
-                .addScaledVector(f.right, r.laneX)
-                .addScaledVector(f.up, r.laneY);
+            courseFramePosition(f,r.laneX,r.laneY,r.mesh.position);
         }
         function resolveShipContacts(prevPlayerCourse, prevRacerCourse) {
             if (state.playerDNF) return;

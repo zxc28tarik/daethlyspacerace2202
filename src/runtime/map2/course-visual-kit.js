@@ -24,18 +24,26 @@
                 tank:new THREE.CylinderGeometry(1,1,1,12),
                 lamp:new THREE.SphereGeometry(1,6,4)
             };
+            function placeVisualGroup(g,mesh,d,name){
+                mesh.userData.map2VisualOnly=true;
+                g.userData.map2VisualOnly=true;
+                g.userData.map2Distance=d;
+                g.name=name;
+                g.add(mesh);
+                map2CourseSectionAt(d).add(g);
+                return g;
+            }
             const addVisualBlock=(d,x,y,w,h,depth,mat,name)=>{
                 const g=makeCourseLocalGroup(d,x,y);
                 const mesh=new THREE.Mesh(H4_MESHES.structure,mat);
                 mesh.scale.set(w,h,depth);mesh.castShadow=false;mesh.receiveShadow=false;
-                mesh.userData.map2VisualOnly=true;g.userData.map2VisualOnly=true;g.userData.map2Distance=d;g.name=name;
-                g.add(mesh);map2CourseSectionAt(d).add(g);return g;
+                return placeVisualGroup(g,mesh,d,name);
             };
             const addVisualStack=(d,x,y,r,h,mat,name)=>{
                 const g=makeCourseLocalGroup(d,x,y);
                 const mesh=new THREE.Mesh(H4_MESHES.tower,mat);
-                mesh.scale.set(r,h,r);mesh.userData.map2VisualOnly=true;
-                g.userData.map2VisualOnly=true;g.userData.map2Distance=d;g.name=name;g.add(mesh);map2CourseSectionAt(d).add(g);return g;
+                mesh.scale.set(r,h,r);
+                return placeVisualGroup(g,mesh,d,name);
             };
             const addVisualPipe=(d,x,y,r,length,mat,name,axis='route')=>{
                 const g=makeCourseLocalGroup(d,x,y);
@@ -43,20 +51,19 @@
                 mesh.scale.set(r,length,r);
                 if(axis==='route')mesh.rotation.x=Math.PI/2;
                 else if(axis==='side')mesh.rotation.z=Math.PI/2;
-                mesh.userData.map2VisualOnly=true;g.userData.map2VisualOnly=true;g.userData.map2Distance=d;g.name=name;
-                g.add(mesh);map2CourseSectionAt(d).add(g);return g;
+                return placeVisualGroup(g,mesh,d,name);
             };
             const addVisualTank=(d,x,y,r,h,mat,name)=>{
                 const g=makeCourseLocalGroup(d,x,y);
                 const mesh=new THREE.Mesh(map2DetailGeos.tank,mat);
-                mesh.scale.set(r,h,r);mesh.userData.map2VisualOnly=true;
-                g.userData.map2VisualOnly=true;g.userData.map2Distance=d;g.name=name;g.add(mesh);map2CourseSectionAt(d).add(g);return g;
+                mesh.scale.set(r,h,r);
+                return placeVisualGroup(g,mesh,d,name);
             };
             const addVisualLamp=(d,x,y,r,mat,name)=>{
                 const g=makeCourseLocalGroup(d,x,y);
                 const mesh=new THREE.Mesh(map2DetailGeos.lamp,mat);
-                mesh.scale.setScalar(r);mesh.userData.map2VisualOnly=true;
-                g.userData.map2VisualOnly=true;g.userData.map2Distance=d;g.name=name;g.add(mesh);map2CourseSectionAt(d).add(g);return g;
+                mesh.scale.setScalar(r);
+                return placeVisualGroup(g,mesh,d,name);
             };
             return {map2VisualMats,addVisualBlock,addVisualStack,addVisualPipe,addVisualTank,addVisualLamp};
         }

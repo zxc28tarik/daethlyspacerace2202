@@ -86,7 +86,7 @@
             // onto that profile, while short industrial foundation/connector slabs
             // fill only the architecture-to-architecture handoffs. This is NOT a
             // replacement asphalt ribbon: the buildings remain the route.
-            map2GroundArchitecturalRoute(visualKit.map2VisualMats);
+            map2GroundArchitecturalRoute(visualKit);
 
 
             // MAP2-30/31: classify real building gaps; preserve authored irregularity.
