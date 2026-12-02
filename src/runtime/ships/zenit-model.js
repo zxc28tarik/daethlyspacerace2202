@@ -85,44 +85,6 @@
             // long roof sheen. This only edits a normal attribute:
             // no extra geometry, materials, meshes or raster settings.
             const sb07RoofNormalCounts={nose:0,engine:0};
-            const smoothStationRoof=(geo,rows,cols,roofColumns)=>{
-                const position=geo.getAttribute('position'),
-                    normals=geo.getAttribute('normal'),
-                    along=new THREE.Vector3(),
-                    across=new THREE.Vector3(),
-                    p0=new THREE.Vector3(),p1=new THREE.Vector3(),
-                    n=new THREE.Vector3();
-                const read=(r,c,v)=>v.set(
-                    position.getX(r*cols+c),
-                    position.getY(r*cols+c),
-                    position.getZ(r*cols+c));
-                let count=0;
-                for(let r=0;r<rows;r++){
-                    const prev=Math.max(0,r-1),
-                        next=Math.min(rows-1,r+1);
-                    for(const c of roofColumns){
-                        read(next,c,p1);
-                        read(prev,c,p0);
-                        along.copy(p1).sub(p0);
-                        read(r,c+1,p1);
-                        read(r,c-1,p0);
-                        across.copy(p1).sub(p0);
-                        n.crossVectors(along,across);
-                        if(n.y<0)n.negate();
-                        n.normalize();
-                        if(!Number.isFinite(n.x)||
-                           !Number.isFinite(n.y)||
-                           !Number.isFinite(n.z)||
-                           n.y<.16)
-                            throw new Error(
-                              'NEXT11C20Z invalid roof normal '+r+','+c);
-                        normals.setXYZ(r*cols+c,n.x,n.y,n.z);
-                        count++;
-                    }
-                }
-                normals.needsUpdate=true;
-                return count;
-            };
             const customHull=()=>{
                 // Original approved hull dimensions and topology.
                 const rows=hullRows;
@@ -155,55 +117,8 @@
                 g.setAttribute('uv',
                     new THREE.Float32BufferAttribute(uv,2));
                 g.setIndex(indices);g.computeVertexNormals();
-                sb07RoofNormalCounts.nose+=smoothStationRoof(
+                sb07RoofNormalCounts.nose+=sb07SmoothStationRoof(
                     g,rows.length,n,[1,2,3,4,5,6]);
-                return g;
-            };
-            const shapeWing=side=>{
-                // Angular, WIDE swept fixed racing aerofoil. The prominent
-                // outboard endplate is a different vertical object.
-                const xy=[
-                    [1.02,-3.05],[2.05,-3.94],
-                    [4.05,-3.25],[7.20,-1.32],
-                    [7.55,-.61],[7.62,2.30],
-                    [5.52,2.25],[3.30,3.69],[1.45,3.45]
-                ];
-                const sh=new THREE.Shape();
-                xy.forEach(([x,z],i)=>i?
-                    sh.lineTo(side*x,z):sh.moveTo(side*x,z));
-                sh.closePath();
-                const geo=new THREE.ExtrudeGeometry(sh,{
-                    depth:.21,steps:1,bevelEnabled:true,
-                    bevelThickness:.07,bevelSize:.07,bevelSegments:4
-                });
-                geo.rotateX(Math.PI/2);
-                return geo;
-            };
-            const verticalFin=(side,highlight=false)=>{
-                // The wing tip rises as an independent, angular
-                // near-vertical upright; not a curled crescent wing.
-                // Coordinates in this shape are (forward Z, height Y).
-                const points=highlight?[
-                    [-1.17,1.48],[-.56,2.46],
-                    [.06,2.58],[.45,1.60],
-                    [1.55,.39],[1.92,.18],[.45,.25]
-                ]:[
-                    [-1.48,-.16],[-1.24,.52],
-                    [-.82,1.70],[-.09,2.75],
-                    [.43,2.80],[.77,1.98],
-                    [1.68,.62],[2.28,-.12]
-                ];
-                const sh=new THREE.Shape();
-                points.forEach(([z,y],i)=>i?
-                    sh.lineTo(z,y):sh.moveTo(z,y));
-                sh.closePath();
-                const g=new THREE.ExtrudeGeometry(sh,{
-                    depth:highlight?.055:.23,steps:1,
-                    bevelEnabled:true,bevelThickness:.035,
-                    bevelSize:.035,bevelSegments:4
-                });
-                g.rotateY(-Math.PI/2);
-                g.translate(side*(highlight?7.71:7.60),.11,0);
                 return g;
             };
             // NEXT11C20B: real raised deck panels within the approved wings.
@@ -341,45 +256,6 @@
             // those sharp cap faces into the top skin, creating abrupt
             // dark/highlight wedges at the outer shoulder and roots.
             // No vertices, geometry, outline, textures or materials added.
-            const polishLoftTopNormals=(geometry,rows,cols)=>{
-                const position=geometry.getAttribute('position');
-                const normals=geometry.getAttribute('normal');
-                const a=new THREE.Vector3(),b=new THREE.Vector3(),
-                    l=new THREE.Vector3(),r=new THREE.Vector3(),
-                    cross=new THREE.Vector3();
-                let updated=0,minUp=1;
-                const read=(row,col,out)=>{
-                    const i=row*cols+col;
-                    return out.set(position.getX(i),position.getY(i),
-                        position.getZ(i));
-                };
-                // Keep cap and underside normals as generated. The
-                // first rows*cols indexed vertices are the roof skin.
-                for(let row=0;row<rows;row++){
-                    for(let col=0;col<cols;col++){
-                        const r0=Math.max(0,row-1),
-                            r1=Math.min(rows-1,row+1),
-                            c0=Math.max(0,col-1),
-                            c1=Math.min(cols-1,col+1);
-                        read(r1,col,a).sub(read(r0,col,b));
-                        read(row,c1,l).sub(read(row,c0,r));
-                        cross.crossVectors(a,l);
-                        // Both mirrored wings must reflect light UP.
-                        if(cross.y<0)cross.negate();
-                        cross.normalize();
-                        if(!Number.isFinite(cross.x)||
-                            !Number.isFinite(cross.y)||
-                            !Number.isFinite(cross.z)||
-                            cross.y<.16)
-                            throw new Error('Invalid loft roof normal');
-                        normals.setXYZ(row*cols+col,
-                            cross.x,cross.y,cross.z);
-                        minUp=Math.min(minUp,cross.y);updated++;
-                    }
-                }
-                normals.needsUpdate=true;
-                return {updated,minUp};
-            };
             const sb07PolishedRoofNormalCounts={
                 wingRoot:0,frontShoulder:0,aftEngineBridge:0
             };
@@ -435,56 +311,22 @@
                     new THREE.Float32BufferAttribute(position,3));
                 g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
                 g.setIndex(index);g.computeVertexNormals();
-                const polished=polishLoftTopNormals(g,stations,columns);
+                const polished=sb07PolishLoftTopNormals(g,stations,columns);
                 sb07PolishedRoofNormalCounts.wingRoot+=polished.updated;
                 emit(g,'HULL');g.dispose();
             };
             // Faceted longitudinal canopy replaces the stretched sphere.
-            const canopyGlass=()=>{
-                const rows=[
-                    [-4.53,.08,.46],[-4.14,.42,.73],
-                    [-3.46,.68,1.07],[-2.64,.80,1.20],
-                    [-1.84,.72,1.10],[-1.00,.48,.79],
-                    [-.53,.17,.48]
-                ];
-                // Preserve approved windshield outline; eleven sections
-                // soften its specular rim while the seven long stations
-                // keep the same identifying cockpit profile.
-                const span=[-1,-.88,-.70,-.5,-.25,0,.25,.5,.70,.88,1],
-                    arch=[0,.41,.66,.85,.96,1,.96,.85,.66,.41,0],
-                    xyz=[],uv=[],idx=[],n=span.length;
-                rows.forEach(([z,width,top],j)=>{
-                    for(let i=0;i<n;i++){
-                        xyz.push(span[i]*width,
-                            .39+(top-.39)*arch[i],z);
-                        uv.push(i/(n-1),j/(rows.length-1));
-                    }
-                });
-                for(let j=0;j<rows.length-1;j++)
-                    for(let i=0;i<n-1;i++){
-                        const a=j*n+i,b=a+1,
-                            d=(j+1)*n+i,e=d+1;
-                        idx.push(a,d,b,b,d,e);
-                    }
-                const g=new THREE.BufferGeometry();
-                g.setAttribute('position',
-                    new THREE.Float32BufferAttribute(xyz,3));
-                g.setAttribute('uv',
-                    new THREE.Float32BufferAttribute(uv,2));
-                g.setIndex(idx);g.computeVertexNormals();
-                return g;
-            };
             const body=customHull();
             emit(body,'HULL');
             body.dispose();
             for(const side of [-1,1]){
-                const wing=shapeWing(side);
+                const wing=sb07ShapeWing(side);
                 emit(wing,'HULL',0,-.20,0);
                 wing.dispose();
-                const fin=verticalFin(side,false);
+                const fin=sb07VerticalFin(side,false);
                 emit(fin,'HULL');
                 fin.dispose();
-                const racingFin=verticalFin(side,true);
+                const racingFin=sb07VerticalFin(side,true);
                 emit(racingFin,'RED',side*.028,.035,0);
                 racingFin.dispose();
                 wingDeckPlate('HULL',side,[
@@ -569,7 +411,7 @@
             unifiedNose.setIndex(noseIdx);
             unifiedNose.computeVertexNormals();
             emit(unifiedNose,'RED');unifiedNose.dispose();
-            const cockpitShell=canopyGlass();
+            const cockpitShell=sb07CanopyGlass();
             emit(cockpitShell,'GLASS');cockpitShell.dispose();
             // Narrow front/rear sealing seams on the custom glass.
             line('SECOND',[-.42,.74,-4.14],[.42,.74,-4.14],.046);
@@ -693,7 +535,7 @@
                     new THREE.Float32BufferAttribute(verts,3));
                 shape.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
                 shape.setIndex(indices);shape.computeVertexNormals();
-                sb07RoofNormalCounts.engine+=smoothStationRoof(
+                sb07RoofNormalCounts.engine+=sb07SmoothStationRoof(
                     shape,engineSpineStations.length,n,[2,3,4,5,6,7,8]);
                 emit(shape,'HULL');shape.dispose();
 
@@ -809,7 +651,7 @@
                 geo.setAttribute('uv',
                     new THREE.Float32BufferAttribute(uv,2));
                 geo.setIndex(idx);geo.computeVertexNormals();
-                const polished=polishLoftTopNormals(geo,rows,cols);
+                const polished=sb07PolishLoftTopNormals(geo,rows,cols);
                 sb07PolishedRoofNormalCounts.frontShoulder+=
                     polished.updated;
                 emit(geo,'SECOND');geo.dispose();
@@ -898,7 +740,7 @@
                 geo.setAttribute('uv',
                     new THREE.Float32BufferAttribute(uv,2));
                 geo.setIndex(idx);geo.computeVertexNormals();
-                const polished=polishLoftTopNormals(geo,rows,cols);
+                const polished=sb07PolishLoftTopNormals(geo,rows,cols);
                 sb07PolishedRoofNormalCounts.aftEngineBridge+=
                     polished.updated;
                 emit(geo,'SECOND');geo.dispose();
@@ -1051,315 +893,9 @@
             box('SECOND',0,.44,4.02,.92,.065,.77);
             box('SECOND',0,-.34,3.18,1.44,.25,2.38);
             box('ORANGE',0,-.48,3.85,1.02,.055,.38);
-            // NEXT11C21T — remove the visible 32px square lattice from
-            // the EXISTING red-ribbon roughness map. The seven original
-            // ship batches, all positions/normals/UVs, emissive/color,
-            // 128px atlas size and shader/material count remain unchanged.
-            // Continuous satin fibers replace checker-like plate joints,
-            // preserving the paint's true existing 3D silhouette.
-            const MAP1_C21T_RED_SATIN=Object.freeze({
-                base:202,grit:.45,verticalFiber:3.1,diagonalFiber:1.2
-            });
-            const finish=document.createElement('canvas');
-            finish.width=finish.height=128;
-            const context=finish.getContext('2d'),
-                pixels=context.createImageData(128,128);
-            let seed=0x07a11ce;
-            for(let y=0;y<128;y++)
-                for(let x=0;x<128;x++){
-                    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-                    // Same original deterministic LCG noise draw.
-                    // Remove only the old perpendicular 32px grid
-                    // seam; continuous short-wavelength satin brushing
-                    // reads cleanly on the existing slim red wing paint.
-                    const grit=((seed>>>28)-8)*
-                            MAP1_C21T_RED_SATIN.grit,
-                        brushed=MAP1_C21T_RED_SATIN.verticalFiber*
-                                Math.sin(y*.43)+
-                                MAP1_C21T_RED_SATIN.diagonalFiber*
-                                Math.sin(x*.13+y*.09),
-                        lum=Math.max(115,Math.min(245,Math.round(
-                            MAP1_C21T_RED_SATIN.base+grit+brushed))),
-                        at=(y*128+x)*4;
-                    pixels.data[at]=lum;
-                    pixels.data[at+1]=lum;
-                    pixels.data[at+2]=lum;
-                    pixels.data[at+3]=255;
-                }
-            context.putImageData(pixels,0,0);
-            const fineFinish=new THREE.CanvasTexture(finish);
-            fineFinish.name='SB07_C21T_ORIGINAL_RED_SATIN_COAT';
-            // THREE r128 Texture does not initialize userData by default.
-            fineFinish.userData={visualOnly:true,surfaceRevision:'NEXT11C21T'};
-            fineFinish.wrapS=fineFinish.wrapT=THREE.RepeatWrapping;
-            fineFinish.anisotropy=4;
-            fineFinish.generateMipmaps=true;
-            fineFinish.minFilter=THREE.LinearMipmapLinearFilter;
-            fineFinish.magFilter=THREE.LinearFilter;
-            // NEXT11C21A: two genuinely distinct PBR micro-finishes
-            // for EXISTING silver-ceramic and gunmetal model batches.
-            // Previously both inherited the identical 32px grid
-            // texture, which read as checker-like material shading.
-            // New ceramic satin micrograin and longitudinal brushed
-            // gunmetal use no extra geometry and leave RED untouched.
-            const makeSurfaceFinish=(variant)=>{
-                const canvas=document.createElement('canvas');
-                canvas.width=canvas.height=128;
-                const ctx=canvas.getContext('2d');
-                const image=ctx.createImageData(128,128);
-                let noise=variant==='ceramic'?0x21a07c3:0x21a0451;
-                for(let y=0;y<128;y++){
-                    for(let x=0;x<128;x++){
-                        noise=(Math.imul(noise,1664525)+1013904223)>>>0;
-                        const rand=((noise>>>25)&127)-63;
-                        const grain=variant==='ceramic'?rand*.052:rand*.105;
-                        const fiber=variant==='ceramic'?
-                          1.5*Math.sin(x*.27+y*.035):
-                          6*Math.sin(y*.74)+2.6*Math.sin(y*1.48);
-                        const lum=Math.max(145,Math.min(246,Math.round(
-                          (variant==='ceramic'?226:203)+grain+fiber)));
-                        const at=4*(y*128+x);
-                        image.data[at]=lum;image.data[at+1]=lum;
-                        image.data[at+2]=lum;image.data[at+3]=255;
-                    }
-                }
-                ctx.putImageData(image,0,0);
-                const finishMap=new THREE.CanvasTexture(canvas);
-                finishMap.wrapS=finishMap.wrapT=THREE.RepeatWrapping;
-                finishMap.anisotropy=4;
-                finishMap.generateMipmaps=true;
-                finishMap.minFilter=THREE.LinearMipmapLinearFilter;
-                finishMap.magFilter=THREE.LinearFilter;
-                return finishMap;
-            };
-            const satinCeramicFinish=makeSurfaceFinish('ceramic'),
-                brushedGunmetalFinish=makeSurfaceFinish('gunmetal');
-            const mats={
-                HULL:new THREE.MeshPhysicalMaterial({
-                    name:'SB07_SILVER_CERAMIC',
-                    // Keep original silver-white shade and geometry.
-                    // Satin ceramic catches smooth broad highlights.
-                    color:0xdbe4ea,metalness:.47,roughness:.34,
-                    roughnessMap:satinCeramicFinish,
-                    bumpMap:satinCeramicFinish,bumpScale:.006,
-                    clearcoat:.30,clearcoatRoughness:.23,
-                    // Preserve exact user-approved legacy ceramic glow:
-                    // changing this breaks original art baseline.
-                    emissive:0x97a7ba,emissiveIntensity:.20,
-                    side:THREE.DoubleSide}),
-                SECOND:new THREE.MeshPhysicalMaterial({
-                    name:'SB07_GUNMETAL_SUBFRAME',
-                    // Brushed gunmetal distinct from pearl ceramic.
-                    color:0x566675,metalness:.76,roughness:.44,
-                    roughnessMap:brushedGunmetalFinish,
-                    bumpMap:brushedGunmetalFinish,bumpScale:.010,
-                    clearcoat:.12,clearcoatRoughness:.40,
-                    emissive:0x1d2a35,emissiveIntensity:.13,
-                    side:THREE.DoubleSide}),
-                RED:new THREE.MeshStandardMaterial({
-                    name:'SB07_RACING_RED',
-                    color:0xc43838,metalness:.43,roughness:.47,
-                    roughnessMap:fineFinish,
-                    emissive:0x631717,emissiveIntensity:.29,
-                    side:THREE.DoubleSide}),
-                DARK:new THREE.MeshStandardMaterial({
-                    name:'SB07_RECESSED_MECHANICS',
-                    color:0x15202c,metalness:.66,roughness:.58,
-                    side:THREE.DoubleSide}),
-                GLASS:new THREE.MeshPhysicalMaterial({
-                    name:'SB07_SMOKED_BLUE_COCKPIT',
-                    color:0x18394f,metalness:.64,roughness:.13,
-                    clearcoat:.75,clearcoatRoughness:.12,
-                    emissive:0x0b435d,emissiveIntensity:.38,
-                    side:THREE.DoubleSide}),
-                ORANGE:new THREE.MeshBasicMaterial({
-                    name:'SB07_ENGINE_AMBER',color:0xfaa15d,
-                    toneMapped:false,side:THREE.DoubleSide}),
-                PLASMA:new THREE.MeshBasicMaterial({
-                    name:'SB07_BLUE_PLASMA',color:0x6dd9ff,
-                    toneMapped:false,side:THREE.DoubleSide})
-            };
-            // NEXT11C21B-E: BALANCED color hierarchy without new
-            // parts or changing the seven material base-color hexes.
-            // Existing silver, gunmetal, racing red and dark machinery
-            // are painted using continuous geometry vertex pigment.
-            const balancedColorKeys=['HULL','SECOND','RED','DARK'];
-            const pigmentClamp=v=>Math.max(0,Math.min(1,v));
-            const balancedTint=(key,x,y,z)=>{
-                const wing=pigmentClamp((Math.abs(x)-1.05)/6.4),
-                    nose=pigmentClamp((-z-1)/8),
-                    engine=pigmentClamp((z-1.1)/5.5)*
-                        pigmentClamp((Math.abs(x)-.8)/1.1),
-                    roof=pigmentClamp((y+.18)/1.2);
-                // Smoothstep prevents a visible dark band at
-                // wing roots; cool ceramic pigment develops only on
-                // the outward sweep of the existing white aerofoil.
-                const wingEdge=wing*wing*(3-2*wing);
-                if(key==='HULL')return [
-                    .975+.025*nose+.010*roof-.105*wingEdge-.022*engine,
-                    .982+.018*nose+.009*roof-.075*wingEdge-.012*engine,
-                    .995+.015*nose+.008*roof-.040*wingEdge-.006*engine
-                ];
-                // NEXT11C21D: smooth engine-shroud machining finish.
-                // Blue steel deepens ONLY where existing SECOND metal
-                // surrounds the thruster; plasma/amber stay untouched.
-                const engineSmooth=engine*engine*(3-2*engine);
-                if(key==='SECOND')return [
-                    .870+.040*roof+.018*wing-.068*engineSmooth,
-                    .925+.035*roof-.045*engineSmooth,
-                    1.040+.018*roof+.010*engineSmooth
-                ];
-                // NEXT11C21C: race RED now carries a continuous
-                // front-to-outboard flow along EXISTING painted strips.
-                // The root/nose stays refined; outer forward sweeps
-                // become more saturated without a hard color band.
-                // No new mesh, decal, material, or draw call.
-                if(key==='RED'){
-                    const sweep=wingEdge*pigmentClamp((3-z)/7);
-                    return [
-                        .985+.010*nose+.009*sweep,
-                        .755-.034*nose-.058*sweep+.008*roof,
-                        .780-.032*nose-.058*sweep+.006*roof
-                    ];
-                }
-                if(key==='DARK')return [
-                    .925+.035*roof-.030*engineSmooth,
-                    .975+.020*engineSmooth,
-                    1.035+.024*engineSmooth
-                ];
-                return [1,1,1];
-            };
-            // NEXT11C21U — silhouette clarification on the EXISTING
-            // silver-ceramic HULL vertex pigments only. 189 original
-            // parts/7 merged batches, UVs, geometry, original red and
-            // gunmetal colors, PBR materials, camera and lights unchanged.
-            // Original surface normals already know which facets are
-            // roof-lit versus lower/outer wing fairings. Grade these
-            // pigments rather than drawing extra edge outlines.
-            const MAP1_C21U_HULL_CONTOUR=Object.freeze({
-                roofLift:.050,sideDepth:.070,
-                outboardDepth:.055,shoulderDepth:.016,
-                minPigment:.795,maxPigment:1.080
-            });
-            const sb07HullContourTint=(rgb,x,ny)=>{
-                const outboard=pigmentClamp((Math.abs(x)-1.65)/5.6);
-                const smoothWing=outboard*outboard*(3-2*outboard);
-                const roof=pigmentClamp((ny+.12)/1.00);
-                const side=pigmentClamp((.72-ny)/1.45);
-                const shoulder=pigmentClamp((Math.abs(x)-1.9)/2.7)*
-                    (1-smoothWing);
-                const shade=MAP1_C21U_HULL_CONTOUR.sideDepth*side+
-                    MAP1_C21U_HULL_CONTOUR.outboardDepth*smoothWing+
-                    MAP1_C21U_HULL_CONTOUR.shoulderDepth*shoulder;
-                const lift=MAP1_C21U_HULL_CONTOUR.roofLift*roof*
-                    (1-.55*smoothWing);
-                const clamp=(n)=>Math.max(
-                    MAP1_C21U_HULL_CONTOUR.minPigment,
-                    Math.min(MAP1_C21U_HULL_CONTOUR.maxPigment,n)
-                );
-                // Slightly cooler, physically sensible roof contrast.
-                // Continuous ramps prevent seams through curved wings.
-                return [
-                    clamp(rgb[0]*(1+lift*.98-shade)),
-                    clamp(rgb[1]*(1+lift*.90-shade*.91)),
-                    clamp(rgb[2]*(1+lift*.76-shade*.82))
-                ];
-            };
-            for(const key of balancedColorKeys)
-                mats[key].vertexColors=true;
-            let balancedColorVertexCount=0;
-            const balancedColorVertexByFamily={
-                HULL:0,SECOND:0,RED:0,DARK:0
-            };
-            let triangleCount=0;
-            for(const [key,batch] of Object.entries(parts)){
-                let count=0;
-                for(const g of batch)count+=g.getAttribute('position').count;
-                if(!count)throw new Error('SB-07 missing '+key+' geometry');
-                const pos=new Float32Array(count*3),
-                    normal=new Float32Array(count*3),
-                    uv=new Float32Array(count*2);
-                let pOffset=0,uOffset=0;
-                for(const g of batch){
-                    const pa=g.getAttribute('position'),
-                        na=g.getAttribute('normal'),
-                        ua=g.getAttribute('uv');
-                    pos.set(pa.array,pOffset);
-                    normal.set(na.array,pOffset);
-                    uv.set(ua.array,uOffset);
-                    pOffset+=pa.array.length;uOffset+=ua.array.length;
-                    g.dispose();
-                }
-                const geometry=new THREE.BufferGeometry();
-                geometry.setAttribute('position',
-                    new THREE.BufferAttribute(pos,3));
-                geometry.setAttribute('normal',
-                    new THREE.BufferAttribute(normal,3));
-                geometry.setAttribute('uv',
-                    new THREE.BufferAttribute(uv,2));
-                if(balancedColorKeys.includes(key)){
-                    const pigment=new Float32Array(count*3);
-                    for(let i=0;i<count;i++){
-                        const original=balancedTint(key,
-                            pos[i*3],pos[i*3+1],pos[i*3+2]);
-                        const tint=key==='HULL'?
-                            sb07HullContourTint(original,
-                                pos[i*3],normal[i*3+1]):original;
-                        pigment[i*3]=tint[0];
-                        pigment[i*3+1]=tint[1];
-                        pigment[i*3+2]=tint[2];
-                    }
-                    geometry.setAttribute('color',
-                        new THREE.BufferAttribute(pigment,3));
-                    balancedColorVertexCount+=count;
-                    balancedColorVertexByFamily[key]=count;
-                }
-                geometry.computeBoundingSphere();
-                const mesh=new THREE.Mesh(geometry,mats[key]);
-                mesh.name='NEXT11C20_SB07_'+key;
-                mesh.userData.visualOnly=true;
-                mesh.userData.noCollider=true;
-                root.add(mesh);
-                triangleCount+=count/3;
-            }
-            // Soft, fully original procedural plasma halo; the existing
-            // seven merged physical material batches stay untouched.
-            // Two nested sprites add just two transparent draw calls
-            // when Map1 SB-07 is visible, with no point light/particle.
-            const glowCanvas=document.createElement('canvas');
-            glowCanvas.width=glowCanvas.height=128;
-            const g2d=glowCanvas.getContext('2d');
-            const radial=g2d.createRadialGradient(
-                64,64,2,64,64,63);
-            radial.addColorStop(0,'rgba(220,249,255,.90)');
-            radial.addColorStop(.20,'rgba(125,220,255,.66)');
-            radial.addColorStop(.48,'rgba(48,145,255,.28)');
-            radial.addColorStop(.76,'rgba(22,93,190,.065)');
-            radial.addColorStop(1,'rgba(0,60,130,0)');
-            g2d.fillStyle=radial;
-            g2d.fillRect(0,0,128,128);
-            const glowTexture=new THREE.CanvasTexture(glowCanvas);
-            glowTexture.generateMipmaps=true;
-            glowTexture.minFilter=THREE.LinearMipmapLinearFilter;
-            glowTexture.magFilter=THREE.LinearFilter;
-            glowTexture.anisotropy=4;
-            const plasmaMesh=root.children.find(
-                child=>child.name==='NEXT11C20_SB07_PLASMA');
-            for(const side of [-1,1]){
-                const halo=new THREE.Sprite(new THREE.SpriteMaterial({
-                    map:glowTexture,color:0xa4e9ff,
-                    transparent:true,opacity:.14,
-                    blending:THREE.AdditiveBlending,
-                    depthWrite:false,depthTest:true,
-                    toneMapped:false
-                }));
-                halo.name='SB07_ENGINE_HALO_'+(side<0?'L':'R');
-                halo.userData.visualOnly=true;
-                halo.userData.noCollider=true;
-                halo.position.set(side*1.80,-.25,6.65);
-                halo.scale.set(1.68,1.68,1);
-                plasmaMesh.add(halo);
-            }
+            const mats=createZenitMaterials();
+            const {balancedColorKeys,balancedColorVertexCount,balancedColorVertexByFamily,triangleCount}=buildZenitBatches(root,parts,mats);
+            addZenitEngineHalos(root);
             // Retained only used reusable source primitives.
             for(const g of [cube,lineTube,tube,ring])g.dispose();
             root.userData.parts=partCount;
