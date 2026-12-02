@@ -13,4 +13,4 @@ Aktif kaynak akışı: `src/` + `assets/` → `assemble-source.cjs` → `index.h
 
 Tarihsel araçların dosya yolları eski otomasyonlar ve geçmiş kararlar için korunur. `legacy_html_guard.py`, modüler kaynak bulunan depolarda tarihsel yazma yamalarını değişiklik yapmadan durdurur. Bunları yalnız eski revizyonlarında kullan. Tarihsel dallara yazan manuel MAP2 iş akışları kendi dallarıyla sınırlıdır. `index.html` değişiklikleri kanonik kaynağa aktarılmaz.
 
-Güncel kod araması: `rg -n 'sembol' src/runtime`. Tarihsel araç gerektiğinde açık dosya yoluyla okunabilir. Test ve Actions çalıştırılmaz; her kaynak geliştirme paketi için `npm run package` kullanılır.
+Güncel kod araması: `rg -n 'sembol' src/runtime`. Tarihsel araç gerektiğinde açık dosya yoluyla okunabilir. Test, regresyon, benchmark, simülasyon ve lint çalıştırılmaz. Her kaynak paketi için `npm run package` kullanılır; terminal erişimi yoksa yalnız `.github/workflows/package-playable-html.yml` çalıştırılabilir. Üretim için `build/playable-html-*` adlı bir dalı güncel main commit'inden oluşturmak veya main üzerinde manuel tetiklemek yeterlidir. İş akışı kaynağı değiştirmez ve çıktıyı normal push ile kaydeder.

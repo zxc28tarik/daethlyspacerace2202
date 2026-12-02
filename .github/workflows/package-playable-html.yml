@@ -1,0 +1,74 @@
+name: Package playable HTML only
+on:
+  workflow_dispatch:
+  create:
+permissions:
+  contents: write
+concurrency:
+  group: starblade-playable-package
+  cancel-in-progress: false
+jobs:
+  package:
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'create' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'build/playable-html-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HTML: dist/Uzay_Yarisi_Guncel_Oynanabilir.html
+      MANIFEST: dist/gfx01-build-manifest.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Require current main source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source=$(git rev-parse HEAD)
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$source" != "$current" ]; then
+            echo "Main advanced; refusing to package an outdated source."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install existing pinned packaging dependencies
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Produce playable HTML from canonical source
+        run: npm run package
+      - name: Commit matching HTML and manifest without triggering tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          source=$(git rev-parse HEAD)
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$source" != "$current" ]; then
+            echo "Main advanced during packaging; refusing stale output."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html "$HTML" "$MANIFEST"
+          if ! git diff --cached --quiet; then
+            git commit -m "Package canonical source and matching playable HTML [skip ci]"
+            git push origin HEAD:refs/heads/main
+          fi
+          echo "PACKAGED_MAIN=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Publish identical committed playable HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$PACKAGED_MAIN" != "$current" ]; then
+            echo "Main advanced; refusing stale publication."
+            exit 1
+          fi
+          if ! gh release view playable-html-current >/dev/null 2>&1; then
+            gh release create playable-html-current --title "Güncel Oynanabilir HTML" --notes "Tek dosyalık oyun." --target "$PACKAGED_MAIN" --latest=false
+          fi
+          gh release upload playable-html-current "$HTML" --clobber
+          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
+          gh release edit playable-html-current --notes "Kaynak ve HTML commit: $PACKAGED_MAIN. SHA256: $sha." --latest=false
+          echo "PACKAGED_MAIN=$PACKAGED_MAIN SHA256=$sha"
