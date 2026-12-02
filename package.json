@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node tools/dev-server.cjs",
     "assemble": "node tools/assemble-source.cjs",
-    "build": "node tools/build-gfx01-bundle.cjs"
+    "build": "node tools/build-gfx01-bundle.cjs",
+    "package": "node tools/package-release.cjs"
   },
   "devDependencies": {
     "three": "0.128.0",

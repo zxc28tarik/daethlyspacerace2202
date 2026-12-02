@@ -4,10 +4,8 @@ on:
     branches: [main]
     paths:
       - index.html
-      - src/**
-      - assets/**
-      - tools/**
-      - .github/workflows/downloadable-game-html.yml
+      - dist/Uzay_Yarisi_Guncel_Oynanabilir.html
+      - dist/gfx01-build-manifest.json
   workflow_dispatch:
   schedule:
     - cron: '17,47 * * * *'
@@ -29,74 +27,40 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - name: Check canonical source and distribution identity
+      - name: Read committed package identity
         id: identity
         shell: bash
         run: |
           set -euo pipefail
           source=$(git rev-parse HEAD)
-          fingerprint=$(git ls-tree HEAD src assets tools .github/workflows/downloadable-game-html.yml | sha256sum | cut -d' ' -f1)
+          fingerprint=$(git ls-tree HEAD src assets tools package.json package-lock.json | sha256sum | cut -d' ' -f1)
+          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
+          index_sha=$(sha256sum index.html | cut -d' ' -f1)
           echo "source=$source" >> "$GITHUB_OUTPUT"
-          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
-          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
+          if ! jq -e --arg f "$fingerprint" --arg h "$sha" --arg i "$index_sha" '.sourceIdentityVersion==2 and .sourceFingerprint==$f and .buildSha256==$h and .indexSha256==$i' "$MANIFEST" >/dev/null; then
+            echo "::warning::Committed package does not match canonical source. Run npm run package and commit source plus outputs together."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           published=$(gh api "repos/$GH_REPO/releases/tags/playable-html-current" --jq '.assets[] | select(.name=="Uzay_Yarisi_Guncel_Oynanabilir.html") | .digest // ""' 2>/dev/null || true)
-          if jq -e --arg f "$fingerprint" --arg h "$sha" '.sourceFingerprint==$f and .buildSha256==$h' "$MANIFEST" >/dev/null && [ "$published" = "sha256:$sha" ]; then
-            echo "rebuild=false" >> "$GITHUB_OUTPUT"
-            echo "Canonical main, tracked HTML, and release already match."
+          if [ "$published" = "sha256:$sha" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v4
-        if: steps.identity.outputs.rebuild == 'true'
-        with:
-          node-version: '20'
-      - name: Install pinned offline build dependencies
-        if: steps.identity.outputs.rebuild == 'true'
-        run: npm install --no-save three@0.128.0 tailwindcss@3.4.17
-      - name: Build and verify the single offline HTML
-        if: steps.identity.outputs.rebuild == 'true'
+      - name: Publish already committed HTML
+        if: steps.identity.outputs.publish == 'true'
         env:
           SOURCE: ${{ steps.identity.outputs.source }}
-          FINGERPRINT: ${{ steps.identity.outputs.fingerprint }}
+        shell: bash
         run: |
           set -euo pipefail
-          node tools/build-gfx01-bundle.cjs
-          test -s "$HTML"
-          node -e 'const fs=require("fs"),p=process.env.MANIFEST,m=JSON.parse(fs.readFileSync(p));m.sourceCommit=process.env.SOURCE;m.sourceFingerprint=process.env.FINGERPRINT;fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n")'
-          sha=$(sha256sum "$HTML" | cut -d' ' -f1)
-          jq -e --arg h "$sha" '.buildSha256==$h' "$MANIFEST"
-      - name: Synchronize tracked package and publish identical bytes
-        if: steps.identity.outputs.rebuild == 'true'
-        env:
-          SOURCE: ${{ steps.identity.outputs.source }}
-        run: |
-          set -euo pipefail
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$SOURCE" || { echo "Main advanced during build; refusing stale publication."; exit 1; }
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html "$HTML" "$MANIFEST"
-          if ! git diff --cached --quiet; then
-            git commit -m "Synchronize canonical offline HTML and manifest [skip ci]"
-            git push origin HEAD:main
-          fi
-          sync=$(git rev-parse HEAD)
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$sync" || { echo "Main advanced; refusing stale publication."; exit 1; }
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$current" = "$SOURCE" || { echo "Main advanced; refusing stale publication."; exit 1; }
           sha=$(sha256sum "$HTML" | cut -d' ' -f1)
           if ! gh release view playable-html-current >/dev/null 2>&1; then
-            gh release create playable-html-current --title "Güncel Oynanabilir HTML" --notes "Tek dosyalık güncel oyun." --target "$sync" --latest=false
+            gh release create playable-html-current --title "Güncel Oynanabilir HTML" --notes "Tek dosyalık oyun." --target "$SOURCE" --latest=false
           fi
           gh release upload playable-html-current "$HTML" --clobber
-          gh release edit playable-html-current --notes "Kaynak commit: $SOURCE. Eşitlenen main commit: $sync. SHA256: $sha." --latest=false
-          remote=$(gh api "repos/$GH_REPO/releases/tags/playable-html-current" --jq '.assets[] | select(.name=="Uzay_Yarisi_Guncel_Oynanabilir.html") | .digest // ""')
-          if [ -n "$remote" ]; then
-            test "$remote" = "sha256:$sha"
-          else
-            tmp=$(mktemp -d)
-            gh release download playable-html-current --pattern Uzay_Yarisi_Guncel_Oynanabilir.html --dir "$tmp"
-            cmp "$HTML" "$tmp/Uzay_Yarisi_Guncel_Oynanabilir.html"
-          fi
-          echo "CANONICAL_SYNC source=$SOURCE main=$sync sha256=$sha"
+          gh release edit playable-html-current --notes "Kaynak ve HTML commit: $SOURCE. SHA256: $sha." --latest=false
           echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/playable-html-current/Uzay_Yarisi_Guncel_Oynanabilir.html"

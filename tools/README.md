@@ -7,9 +7,10 @@ Aktif kaynak akışı: `src/` + `assets/` → `assemble-source.cjs` → `index.h
 | `assemble-source.cjs` | Sıralı JavaScript, HTML, CSS ve gömülü varlık birleştirme |
 | `dev-server.cjs` | Yerel kaynak önizlemesi; üretilmiş HTML'yi yazmaz |
 | `build-gfx01-bundle.cjs` | Tek dosyalık çevrimdışı paket |
+| `package-release.cjs` | Stage edilmiş kaynaklardan mevcut üreticiyle HTML oluşturur, manifest kimliğini ekler; commit yapmaz |
 | `gfx01-assets.cjs`, `gfx01b-*.cjs`, `gfx01-tailwind.css` | Mevcut varlık ve dağıtım üretim zinciri |
 | `map2-*.py` | Tarihsel geliştirme yamaları/inceleme araçları; eski monolitik HTML için |
 
 Tarihsel araçların dosya yolları eski otomasyonlar ve geçmiş kararlar için korunur. `legacy_html_guard.py`, modüler kaynak bulunan depolarda tarihsel yazma yamalarını değişiklik yapmadan durdurur. Bunları yalnız eski revizyonlarında kullan. Tarihsel dallara yazan manuel MAP2 iş akışları kendi dallarıyla sınırlıdır. `index.html` değişiklikleri kanonik kaynağa aktarılmaz.
 
-Güncel kod araması: `rg -n 'sembol' src/runtime`. Tarihsel araç gerektiğinde açık dosya yoluyla okunabilir. Test ve derleme yalnızca istendiğinde çalıştırılır.
+Güncel kod araması: `rg -n 'sembol' src/runtime`. Tarihsel araç gerektiğinde açık dosya yoluyla okunabilir. Test ve Actions çalıştırılmaz; her kaynak geliştirme paketi için `npm run package` kullanılır.
