@@ -1,25 +1,4 @@
-            // MAP2-40: full-course architectural rhythm.
-
-            queueMicrotask(()=>map2PropagateArchitecturalSectors());
-            queueMicrotask(()=>map2FinalizeArchitecturalRhythm());
-
-
-
-
-            // MAP2-18: only after all authored gates and original physical solids
-            // exist, derive collision directly from the visible Map4 building meshes.
-            // This ordering lets the real buildings act as obstacles without
-            // accidentally sealing the intended gate apertures.
-            map2BuildPhysicalMap4BuildingObstacles();
-
-            // MAP2-27: now that replacement Map4 collision exists, remove the old
-            // CITY_TURN central-road scaffolding and artificial corner guides only
-            // where long real-building chains have physically taken over.
-            map2RetireLegacyCentralRoadScaffolding();
-
-            // MAP2-27: the render sector is now the union of the original
-            // chunk and the real building module/collider spans it contains.
-            // A long building must not vanish while a pilot is still inside.
+        function extendMap2ArchitectureVisibilitySpans() {
             const sectionSet=new Set(map2Sections);
             const extend=(obj,from,to)=>{
                 let owner=obj;
@@ -43,4 +22,6 @@
                 (g.userData.architectureFrom??g.userData.from)<g.userData.from||
                 (g.userData.architectureTo??g.userData.to)>g.userData.to).length;
 
+
+        }
 

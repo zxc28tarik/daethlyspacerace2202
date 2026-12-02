@@ -1,15 +1,4 @@
-        function map2BuildCourse(){
-            if(map2Sections.length)return;
-            buildMap2CityPanorama();
-            const roadSurfaceY=-BOUNDARY_RULES.maxRadius-34;
-            const firstTechnicalStart=MAP2_SEGMENTS[2].from*MAP2_DISTANCE;
-            const architectureSurfaces=map2ArchitectureSurfaces();
-            const facilities=map2FacilityDesigns();
-            const equipmentShell=new THREE.MeshStandardMaterial({
-                color:0x798590,map:architectureSurfaces.metal,metalness:.38,roughness:.64
-            });
-            const guideMat=new THREE.LineBasicMaterial({color:0x95b4b5,transparent:true,opacity:.55});
-            const deckMat=H4_MATERIALS.wall;
+        function buildMap2CourseSections(guideMat) {
             for(let from=0;from<MAP2_DISTANCE;from+=2500){
                 const section=new THREE.Group();const to=Math.min(MAP2_DISTANCE,from+2500);
                 section.userData.from=from;section.userData.to=to;
@@ -36,17 +25,5 @@
                 }
                 map2Sections.push(section);map2CourseGroup.add(section);
             }
-            const sectionAt=map2CourseSectionAt;
-
-            // MAP2-13: exact copies of the FINAL Map4 W05 industrial stations.
-            // h4IndustrialGroups are built by Map4 itself, then clone(true) preserves
-            // their complete child tree, geometry and material references.
-            const map2ExactMap4Sources=map2IndependentLibrary.stations.slice(0,6);
-            if(map2ExactMap4Sources.length!==6)
-                throw new Error('MAP2-13 requires six final Map4 industrial station groups');
-            const map2CloneExactMap4Station=(...args)=>map2CloneStationFromSources(map2ExactMap4Sources,...args);
-
-            // All Map2 archived model-copy implementations live in map2/model-reuse.js.
-
-            window.starbladeMap2BuildingPassageAt=map2BuildingPassageAt;
+        }
 

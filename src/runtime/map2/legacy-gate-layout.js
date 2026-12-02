@@ -1,3 +1,4 @@
+        function buildMap2LegacyGateLayout(deckMat,{addSolid,detailMat,gateKinds,mountKit,addApertureCue},{map2VisualMats,addVisualBlock,addVisualStack,addVisualPipe,addVisualTank,addVisualLamp}) {
             // MAP2-05: a spacious entry, then alternating compression/recovery.
             // Gate spacing is deterministic and independent of pilot performance.
             const spacing=[1900,1550,1800,1500,2050,1650,1850,1550];
@@ -121,7 +122,7 @@
                         const at=d+depth/2+105;
                         const frame=makeCourseLocalGroup(at,opening,oy);
                         g.position.copy(frame.position);g.quaternion.copy(frame.quaternion);
-                        sectionAt(at).add(g);
+                        map2CourseSectionAt(at).add(g);
                         const spin=g.children[0],core=spin.children[0];
                         map2Items.push({id:'MAP2-ITEM-'+i,routeProgress:at,laneX:opening,laneY:oy,
                             radius:source.radius,mesh:g,claimed:new Set(),spin,edge:g.children[1],core});
@@ -129,87 +130,5 @@
                     d+=stage<3?[2100,1950,1850][stage]:spacing[(stage-3)%spacing.length];
                 }
             }
-            // MAP2-20: close the multi-kilometre gaps first. Existing Map4
-            // complexes are re-spaced into two continuous TECH building chains.
-            map2CompactBuildingRoadChains();
-
-            // MAP2-21: replace the uniform repeated rhythm with authored sequences
-            // built only from the existing real Map4 groups.
-            map2ArrangeAuthoredBuildingSequences();
-
-            // MAP2-22: insert genuine Map4 stations between adjacent authored
-            // building beats so the visible road hands off building-to-building.
-            map2AddTransitionBuildingHandoffs(map2CloneExactMap4Station);
-
-            // MAP2-24: pull each real W05 handoff shell onto the midpoint corridor
-            // between its two neighbouring core complexes. Core buildings stay put,
-            // so authored macro turns survive while micro-gaps become one canyon.
-            map2LinkTransitionCanyons();
-
-            // MAP2-23: rotate complete real building shells toward the next opening.
-            // This removes the parallel/roadside-building read and creates connected
-            // architectural canyons without altering source geometry or materials.
-            map2AlignArchitecturalHandoffs();
-
-            // MAP2-19: after canyon linking + architectural orientation, re-scan each
-            // real shell and place the route through its actual surviving opening.
-            map2OrganizeBuildingsAsRoad();
-
-            // MAP2-25: expand each suitable real complex from a single centre
-            // aperture into entrance/interior/exit route anchors before physics is
-            // derived, so collision preservation follows the real through-building tube.
-            map2BuildThroughBuildingRouteModules();
-
-            // MAP2-26: fill the remaining long/violent EXIT->ENTRY handoffs with
-            // exact Map4 W05 buildings, then turn those buildings into real
-            // entrance/interior/exit modules as well.
-            map2AddLongIndustrialBuildingBridges(map2CloneExactMap4Station);
-
-            // MAP2-25: remove obsolete generic road obstacles that conflict with
-            // the now-denser real building route before deriving Map4 collision.
-            map2RetireLegacyObstaclesOnBuildingRoute();
-
-            // MAP2-27: retire obsolete decorative road architecture. Only roots
-            // explicitly authored by the old Map2 visual helpers are eligible.
-            // Do not touch exact Map4 clones, hard safety gates, items or patrol cues.
-            const map2RetireLegacyRoadVisuals=()=>{
-                const modules=window.starbladeMap2ThroughRoute.modules;
-                const chains=window.starbladeMap2LongBuildingChains.chains||[];
-                const covered=d=>modules.some(m=>d>=m.entrance.distance-240&&d<=m.exit.distance+240)||
-                    chains.some(c=>c.span>=10000&&d>=c.from&&d<=c.to);
-                const counts={deck:0,tunnel:0,secondary:0,total:0,retainedOpenDeck:0};
-                const retired=[];
-                const tunnel=/^MAP2_(?:GATE_SHELL_|HANGAR_RIB_|HANGAR_TOWER_|GANTRY_PIPE_|GANTRY_PYLON_|DUAL_FACTORY_MASS_|DUAL_TANK_|DUAL_PIPE_|SLOT_FIN_|SLOT_MACHINE_|SLOT_CROWN_|VISUAL_TRUSS_|CHOKE_WALL_|TURN_FRAME_|TURN_TOWER_)/;
-                const secondary=/^MAP2_(?:VISUAL_STACK_|PIPE_|TANK_|ROOF_UNIT_|ROOF_VENT_|CATWALK_|CATWALK_SUPPORT_)/;
-                for(const section of map2Sections){
-                    for(const root of section.children.slice()){
-                        if(!root.userData?.map2VisualOnly)continue;
-                        const d=root.userData.map2Distance;
-                        if(!Number.isFinite(d))continue;
-                        const deck=root.name.startsWith('MAP2_VISUAL_DECK_');
-                        if(map2Segment(d).kind!=='TECH'){
-                            if(deck)counts.retainedOpenDeck++;
-                            continue;
-                        }
-                        let kind=null;
-                        if(deck)kind='deck';
-                        else if(covered(d)&&tunnel.test(root.name))kind='tunnel';
-                        else if(covered(d)&&secondary.test(root.name))kind='secondary';
-                        if(!kind)continue;
-                        // These are non-colliding helper groups; detach the complete
-                        // group, not individual meshes, so no ghost visual remains.
-                        retired.push({name:root.name,d,kind});
-                        section.remove(root);
-                        counts[kind]++;counts.total++;
-                    }
-                }
-                window.starbladeMap2LegacyRoadCleanup={...counts,retired};
-                Object.assign(map2VisualStageStats,{
-                    retiredRoadDecks:counts.deck,retiredFakeTunnels:counts.tunnel,
-                    retiredSecondaryRoadVisuals:counts.secondary,
-                    retiredLegacyRoadVisuals:counts.total,retainedOpenRoadDecks:counts.retainedOpenDeck
-                });
-            };
-            map2RetireLegacyRoadVisuals();
-
+        }
 
