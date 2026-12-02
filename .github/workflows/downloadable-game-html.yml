@@ -7,8 +7,6 @@ on:
       - dist/Uzay_Yarisi_Guncel_Oynanabilir.html
       - dist/gfx01-build-manifest.json
   workflow_dispatch:
-  schedule:
-    - cron: '17,47 * * * *'
 permissions:
   contents: write
 concurrency:

@@ -24,7 +24,12 @@ function assembleSource() {
     throw new Error('Invalid src/runtime/order.json: expected ordered runtime paths');
   if (new Set(order).size !== order.length)
     throw new Error('Duplicate runtime path in src/runtime/order.json');
-  const runtime = order.map(read).join('');
+  // Preserve existing bytes, but separate newly edited files without a final LF.
+  // A missing newline must not merge tokens or extend a line comment into the next module.
+  const runtime = order.map(p => {
+    const source=read(p);
+    return source.endsWith('\n') ? source : source+'\n';
+  }).join('');
   const library = () => {
     const dir = 'assets/embedded/map2-library';
     const names = fs.readdirSync(path.join(root, dir))
