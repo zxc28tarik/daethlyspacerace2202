@@ -48,3 +48,5 @@
 
             // All Map2 archived model-copy implementations live in map2/model-reuse.js.
 
+            window.starbladeMap2BuildingPassageAt=map2BuildingPassageAt;
+

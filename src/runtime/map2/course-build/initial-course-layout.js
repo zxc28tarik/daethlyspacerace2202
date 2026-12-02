@@ -139,7 +139,7 @@
 
             // MAP2-22: insert genuine Map4 stations between adjacent authored
             // building beats so the visible road hands off building-to-building.
-            map2AddTransitionBuildingHandoffs();
+            map2AddTransitionBuildingHandoffs(map2CloneExactMap4Station);
 
             // MAP2-24: pull each real W05 handoff shell onto the midpoint corridor
             // between its two neighbouring core complexes. Core buildings stay put,
@@ -163,7 +163,7 @@
             // MAP2-26: fill the remaining long/violent EXIT->ENTRY handoffs with
             // exact Map4 W05 buildings, then turn those buildings into real
             // entrance/interior/exit modules as well.
-            map2AddLongIndustrialBuildingBridges();
+            map2AddLongIndustrialBuildingBridges(map2CloneExactMap4Station);
 
             // MAP2-25: remove obsolete generic road obstacles that conflict with
             // the now-denser real building route before deriving Map4 collision.
