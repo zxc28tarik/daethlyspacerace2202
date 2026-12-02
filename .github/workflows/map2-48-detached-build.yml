@@ -16,6 +16,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   detached-build:
+    # Historical patch jobs must not run from the canonical main branch.
+    if: github.ref == 'refs/heads/feature/map2-48-independent-buildings'
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     steps:

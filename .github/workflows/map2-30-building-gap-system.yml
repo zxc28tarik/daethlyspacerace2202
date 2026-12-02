@@ -27,6 +27,8 @@ permissions:
   contents: write
 jobs:
   qa:
+    # Historical patch jobs must not run from the canonical main branch.
+    if: github.ref == 'refs/heads/codex/map2-30-building-gap-system'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
