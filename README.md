@@ -3,7 +3,7 @@
 Yerel geliştirme: GitHub'dan `main` dalını indir. Node.js 20 önerilir.
 
 ```sh
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -13,7 +13,7 @@ Kaynak: `src/runtime/`, `src/ui/`, `src/maps/`, `assets/`. Runtime sırası `src
 
 ## Kaynak ve dağıtımı birlikte kaydet
 
-Amaçlanan `src/`, `assets/`, üretim araçları ve paket yapılandırması değişikliklerini stage ettikten sonra:
+Bağımlılıklar `package-lock.json` ile kilitlidir; normal kurulumda `npm ci --ignore-scripts` kullan. Bağımlılık değişikliği gerektiğinde kilit dosyasını da güncelle. Amaçlanan `src/`, `assets/`, üretim araçları ve paket yapılandırması değişikliklerini stage ettikten sonra:
 
 ```sh
 npm run package
