@@ -92,16 +92,16 @@
             let desiredSpeed = r.baseSpeed; // 3000 KM/S
             if (r.isBraking) {
                 desiredSpeed = RACE_SPEEDS.BRAKE;
-                r.energy = Math.min(100, r.energy + dt * RACE_ENGINE_ENERGY.brakeRegen);
+                regenerateRaceEngineEnergy(r,dt,RACE_ENGINE_ENERGY.brakeRegen);
             } else if (r.itemTurboTimer > 0) {
                 desiredSpeed = RACE_SPEEDS.HYPER;
-                r.energy = Math.min(100, r.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                regenerateRaceEngineEnergy(r,dt,RACE_ENGINE_ENERGY.normalRegen);
             } else if (r.isBoosting && r.energy > 4) {
                 desiredSpeed = RACE_SPEEDS.BOOST;
-                r.energy = Math.max(0, r.energy - dt * RACE_ENGINE_ENERGY.boostDrain);
+                drainRaceBoostEnergy(r,dt);
             } else {
                 r.isBoosting = false;
-                r.energy = Math.min(100, r.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                regenerateRaceEngineEnergy(r,dt,RACE_ENGINE_ENERGY.normalRegen);
             }
             // Oyuncuyla aynı hız takip katsayısı (5 * dt)
             // Oyuncuyla aynı tek geçişli hız takibi aşağıdaki sınır fiziğinde uygulanır.

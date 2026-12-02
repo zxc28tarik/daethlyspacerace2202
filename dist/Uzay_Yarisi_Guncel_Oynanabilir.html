@@ -7096,6 +7096,7 @@
         });
         // Player and rival engine energy use the same normal-race rates.
         const RACE_ENGINE_ENERGY=Object.freeze({brakeRegen:14,normalRegen:10,boostDrain:16});
+        const RACE_INITIAL_RESOURCES=Object.freeze({shield:100,energy:100});
         // AI-24: Engel lazeri iki namludan aynı anda çıkar; her çift atış boost enerjisinden harcar.
         const OBSTACLE_LASER_ENERGY_COST = 3;
         // AI-32: Her pilot için AYNI ihtiyaç-temelli kutu havuzu. Temel oranlar
@@ -7317,8 +7318,8 @@
             score: 0,
             kills: 0,
             stage: 1,
-            shield: 100,
-            energy: 100,
+            shield: RACE_INITIAL_RESOURCES.shield,
+            energy: RACE_INITIAL_RESOURCES.energy,
             h4Power:createH4PowerState(),
             combo: 1.0,
             comboTimer: 0,
@@ -7909,6 +7910,29 @@
                 if(anchors[mid].distance<distance)lo=mid+1;else hi=mid;
             }
             return hi;
+        }
+
+        // Shared engine accounting; the caller retains braking/boost precedence.
+        function regenerateRaceEngineEnergy(ship,dt,rate){
+            ship.energy=Math.min(100,ship.energy+dt*rate);
+        }
+        function drainRaceBoostEnergy(ship,dt){
+            ship.energy=Math.max(0,ship.energy-dt*RACE_ENGINE_ENERGY.boostDrain);
+        }
+
+        // Same response curve for speed and steering, with caller-specific coefficients.
+        function raceFlightResponse(rate,dt,flightScale){
+            return 1-Math.pow(1-Math.min(1,rate*dt),flightScale);
+        }
+        function raceFinishRequiresClimb(ship,nextProgress){
+            return nextProgress>=RACE_ROUTE_NOMINAL_DISTANCE &&
+                state.activeMap===MAP_MODES.MAP4 && ship.laneY<MAP4_PHASES.orbitAltitude;
+        }
+        function markRaceShipFinished(ship,previous,next,previousTime,dt){
+            ship.finished=true;
+            ship.finishTime=interpolatedRaceFinishTime(previous,next,RACE_ROUTE_NOMINAL_DISTANCE,previousTime,dt);
+            ship.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE;
+            ship.currentSpeed=0;
         }
         // 50 km, 5 ayrı bölgeden oluşan gerçek 3D yarış yolu. Z her noktada geriye akar;
         // dönüşler hem yatay hem dikey olduğundan parkur bir kopyala-yapıştır düzlüğü değildir.
@@ -29286,14 +29310,14 @@
                     mesh,
                     hp: 38,
                     maxHp: 38,
-                    shield: 100,
+                    shield: RACE_INITIAL_RESOURCES.shield,
                     lastCourseImpactAt: -Infinity,
                     ...RACE_BOUNDARY_DEFAULTS,
                     isRacer: true,
                     radius: 12.5,
                     baseSpeed: state.baseSpeed,
                     currentSpeed: state.baseSpeed,
-                    energy: 100,
+                    energy: RACE_INITIAL_RESOURCES.energy,
                     isBoosting: false,
                     isBraking: false,
                     boostDecisionTimer: 0.25 + (i * 0.12),
@@ -30289,20 +30313,15 @@
             // Normal ivmelenme ve sınıra bağlı hedef hız aynı geçişte hesaplanır.
             // 5000 km/s boost dışarıda kademeli yavaşlar; hasar artık çok daha yumuşak.
             const frictionTarget = desiredSpeed * f.factor;
-            const response=1-Math.pow(1-Math.min(1,5*dt),raceFlightScale());
+            const response=raceFlightResponse(5,dt,raceFlightScale());
             ship.currentSpeed += (frictionTarget - ship.currentSpeed) * response;
             if (!f.level) return;
             ship.currentSpeed = Math.max(0, ship.currentSpeed);
             if (ship.powerShieldTimer <= 0 && f.damagePerSecond > 0) {
                 const damage = f.damagePerSecond * dt;
-                if(map2Active() && isPlayer){
-                    const receivedDamage = map2PlayerShieldDamage(damage);
-                    ship.shield = Math.max(0, ship.shield - receivedDamage);
-                    ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + receivedDamage;
-                }else{
-                    ship.shield = Math.max(0, ship.shield - damage);
-                    ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + damage;
-                }
+                const receivedDamage = map2Active() && isPlayer ? map2PlayerShieldDamage(damage) : damage;
+                ship.shield = Math.max(0, ship.shield - receivedDamage);
+                ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + receivedDamage;
                 if(isPlayer&&state.activeMap===MAP_MODES.MAP4)
                     state.h4Power.lastDamageAt=state.raceTime;
                 if (isPlayer && ship.shield <= 0) {
@@ -30404,20 +30423,20 @@
                 let targetSpeed = state.baseSpeed;
                 if (braking) {
                     targetSpeed = RACE_SPEEDS.BRAKE;
-                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.brakeRegen);
+                    if(!h4PowerActive) regenerateRaceEngineEnergy(state,dt,RACE_ENGINE_ENERGY.brakeRegen);
                 } else if (itemTurbo) {
                     // Hyper Turbo: both players and AI retain the same item speed.
                     targetSpeed = RACE_SPEEDS.HYPER;
-                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                    if(!h4PowerActive) regenerateRaceEngineEnergy(state,dt,RACE_ENGINE_ENERGY.normalRegen);
                 } else if (boosting) {
                     targetSpeed = RACE_SPEEDS.BOOST *
                         (h4PowerActive?H4_POWER_PROFILES[state.h4Power.mode].boost:1);
                     const beforeBoostEnergy = state.energy;
-                    state.energy = Math.max(0, state.energy - dt * RACE_ENGINE_ENERGY.boostDrain);
+                    drainRaceBoostEnergy(state,dt);
                     state.boostEnergySpent += beforeBoostEnergy - state.energy;
                     if(h4PowerActive) state.h4Power.lastBoostAt=state.raceTime;
                 } else if(!h4PowerActive) {
-                    state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                    regenerateRaceEngineEnergy(state,dt,RACE_ENGINE_ENERGY.normalRegen);
                 }
                 if(h4PowerActive)
                     h4PowerTick(dt,boosting&&!braking&&!itemTurbo,braking,itemTurbo);
@@ -30468,19 +30487,14 @@
                 const nextPlayerProgress = map4Advance(prevPlayerProgress,state.currentSpeed,dt,state);
 
                 // Oyuncu Bitiş Çizgisi Geçişi ve İnterpolasyonlu Bitiş Zamanı Hesabı
-                if (nextPlayerProgress >= RACE_ROUTE_NOMINAL_DISTANCE &&
-                    state.activeMap===MAP_MODES.MAP4 &&
-                    state.laneY < MAP4_PHASES.orbitAltitude) {
+                if (raceFinishRequiresClimb(state,nextPlayerProgress)) {
                     state.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE-65;
                     if(state.map4ClimbWarningTime<state.raceTime){
                         state.map4ClimbWarningTime=state.raceTime+3;
                         showCenterAnnouncement('YÖRÜNGE ÇIKIŞI','↑ İLE YÜKSEL · İRTİFA GEREKLİ');
                     }
                 } else if (nextPlayerProgress >= RACE_ROUTE_NOMINAL_DISTANCE) {
-                    state.finished = true;
-                    state.finishTime = interpolatedRaceFinishTime(prevPlayerProgress,nextPlayerProgress,RACE_ROUTE_NOMINAL_DISTANCE,prevRaceTime,dt);
-                    state.routeProgress = RACE_ROUTE_NOMINAL_DISTANCE;
-                    state.currentSpeed = 0;
+                    markRaceShipFinished(state,prevPlayerProgress,nextPlayerProgress,prevRaceTime,dt);
                     state.isFiring = false;
                     state.barrelRollTimer = 0;
                     state.postFinishWaitTimer = 0;
@@ -31135,16 +31149,16 @@
             let desiredSpeed = r.baseSpeed; // 3000 KM/S
             if (r.isBraking) {
                 desiredSpeed = RACE_SPEEDS.BRAKE;
-                r.energy = Math.min(100, r.energy + dt * RACE_ENGINE_ENERGY.brakeRegen);
+                regenerateRaceEngineEnergy(r,dt,RACE_ENGINE_ENERGY.brakeRegen);
             } else if (r.itemTurboTimer > 0) {
                 desiredSpeed = RACE_SPEEDS.HYPER;
-                r.energy = Math.min(100, r.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                regenerateRaceEngineEnergy(r,dt,RACE_ENGINE_ENERGY.normalRegen);
             } else if (r.isBoosting && r.energy > 4) {
                 desiredSpeed = RACE_SPEEDS.BOOST;
-                r.energy = Math.max(0, r.energy - dt * RACE_ENGINE_ENERGY.boostDrain);
+                drainRaceBoostEnergy(r,dt);
             } else {
                 r.isBoosting = false;
-                r.energy = Math.min(100, r.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                regenerateRaceEngineEnergy(r,dt,RACE_ENGINE_ENERGY.normalRegen);
             }
             // Oyuncuyla aynı hız takip katsayısı (5 * dt)
             // Oyuncuyla aynı tek geçişli hız takibi aşağıdaki sınır fiziğinde uygulanır.
@@ -31331,7 +31345,7 @@
 
             const prevVx = r.vx || 0;
             const prevVy = r.vy || 0;
-            const steerFollow = 1-Math.pow(1-Math.min(1,3.2*dt),flightScale);
+            const steerFollow = raceFlightResponse(3.2,dt,flightScale);
             r.vx = prevVx + (desiredVx - prevVx) * steerFollow;
             r.vy = prevVy + (desiredVy - prevVy) * steerFollow;
 
@@ -31357,15 +31371,10 @@
                 r.aiStats.map2FastBoostSeconds=(r.aiStats.map2FastBoostSeconds||0)+dt;
 
             // Rakip Bitiş Çizgisi Geçişi ve İnterpolasyonlu Bitiş Zamanı Hesabı
-            if (nextRacerProgress >= RACE_ROUTE_NOMINAL_DISTANCE &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                r.laneY < MAP4_PHASES.orbitAltitude) {
+            if (raceFinishRequiresClimb(r,nextRacerProgress)) {
                 r.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE-65;
             } else if (nextRacerProgress >= RACE_ROUTE_NOMINAL_DISTANCE) {
-                r.finished = true;
-                r.finishTime = interpolatedRaceFinishTime(prevRacerProgress,nextRacerProgress,RACE_ROUTE_NOMINAL_DISTANCE,prevRaceTime,dt);
-                r.routeProgress = RACE_ROUTE_NOMINAL_DISTANCE;
-                r.currentSpeed = 0;
+                markRaceShipFinished(r,prevRacerProgress,nextRacerProgress,prevRaceTime,dt);
                 r.isBoosting = false;
                 r.isBraking = false;
                 r.vx = 0;
@@ -32830,8 +32839,8 @@
 
         function resetRaceCoreState() {
             state.stage = 1;
-            state.shield = 100;
-            state.energy = 100;
+            state.shield = RACE_INITIAL_RESOURCES.shield;
+            state.energy = RACE_INITIAL_RESOURCES.energy;
             h4PowerReset();
         }
 

@@ -51,7 +51,7 @@
 
             const prevVx = r.vx || 0;
             const prevVy = r.vy || 0;
-            const steerFollow = 1-Math.pow(1-Math.min(1,3.2*dt),flightScale);
+            const steerFollow = raceFlightResponse(3.2,dt,flightScale);
             r.vx = prevVx + (desiredVx - prevVx) * steerFollow;
             r.vy = prevVy + (desiredVy - prevVy) * steerFollow;
 
@@ -77,15 +77,10 @@
                 r.aiStats.map2FastBoostSeconds=(r.aiStats.map2FastBoostSeconds||0)+dt;
 
             // Rakip Bitiş Çizgisi Geçişi ve İnterpolasyonlu Bitiş Zamanı Hesabı
-            if (nextRacerProgress >= RACE_ROUTE_NOMINAL_DISTANCE &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                r.laneY < MAP4_PHASES.orbitAltitude) {
+            if (raceFinishRequiresClimb(r,nextRacerProgress)) {
                 r.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE-65;
             } else if (nextRacerProgress >= RACE_ROUTE_NOMINAL_DISTANCE) {
-                r.finished = true;
-                r.finishTime = interpolatedRaceFinishTime(prevRacerProgress,nextRacerProgress,RACE_ROUTE_NOMINAL_DISTANCE,prevRaceTime,dt);
-                r.routeProgress = RACE_ROUTE_NOMINAL_DISTANCE;
-                r.currentSpeed = 0;
+                markRaceShipFinished(r,prevRacerProgress,nextRacerProgress,prevRaceTime,dt);
                 r.isBoosting = false;
                 r.isBraking = false;
                 r.vx = 0;
