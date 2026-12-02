@@ -1,5 +1,5 @@
         const map2BuildBuildingGapBlockSystem=(override=null)=>{
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             const chains=window.starbladeMap2LongBuildingChains;
             if(!road?.groups?.length||!chains?.chains?.length)return null;
 
@@ -217,8 +217,8 @@
                 styleCounts
             };
             if(override)return summary;
-            window.starbladeMap2FullGapSystem=null;
-            window.starbladeMap2GapBlockSystem=summary;
+            map2CourseData.fullGapSystem=null;
+            map2CourseData.gapBlockSystem=summary;
             Object.assign(map2VisualStageStats,{
                 gapSystemBlocks:summary.blockCount,
                 gapSystemDual:passageCounts.dual,

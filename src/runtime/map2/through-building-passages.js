@@ -4,7 +4,7 @@
         // generated here: every anchor comes from an existing copied building.
 
         const map2BuildThroughBuildingRouteModules=()=>{
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             if(!road?.groups?.length)return [];
 
             const logical=map2LogicalBuildingGroups()
@@ -115,7 +115,7 @@
             road.knots=enriched;
             road.throughModules=modules;
 
-            window.starbladeMap2ThroughRoute={
+            map2CourseData.throughRoute={
                 philosophy:'BUILDINGS_HAVE_ENTRANCE_INTERIOR_EXIT',
                 modules,
                 moduleAnchors,
@@ -145,8 +145,8 @@
 
 
         const map2AddLongIndustrialBuildingBridges=(map2CloneExactMap4Station)=>{
-            const route=window.starbladeMap2ThroughRoute;
-            const road=window.starbladeMap2BuildingRoad;
+            const route=map2CourseData.throughRoute;
+            const road=map2CourseData.buildingRoad;
             if(!route?.modules?.length||!road?.knots?.length)return [];
 
             const base=route.modules.slice().sort((a,b)=>a.entrance.distance-b.entrance.distance);

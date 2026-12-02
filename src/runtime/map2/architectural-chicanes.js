@@ -1,7 +1,7 @@
         const map2AuthorArchitecturalChicaneChains=()=>{
-            const route=window.starbladeMap2ThroughRoute;
+            const route=map2CourseData.throughRoute;
             const chains=window.starbladeMap2LongBuildingChains;
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             if(!route?.modules?.length||!chains?.chains?.length||!road?.groups?.length||!road?.knots?.length)return null;
 
             const rootByName=map2BuildingRootIndex();

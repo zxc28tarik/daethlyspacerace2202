@@ -1,9 +1,9 @@
         const map2FinalizeArchitecturalRhythm=()=>{
-            const golden=window.starbladeMap2GapBlockSystem;
-            const full=window.starbladeMap2FullGapSystem;
-            const play=window.starbladeMap2PlayablePassages;
+            const golden=map2CourseData.gapBlockSystem;
+            const full=map2CourseData.fullGapSystem;
+            const play=map2CourseData.playablePassages;
             if(!golden||!full||!play)return null;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             const roots=map2ExactBuildingRoots();
             const rootByName=map2BuildingRootIndex(roots);
             const pilotNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
@@ -16,7 +16,7 @@
             };
             const safeSegments=[];
             const pushSeg=(id,a,b,r)=>safeSegments.push({id,a,b,r});
-            for(const m of (window.starbladeMap2ThroughRoute?.modules||[])){
+            for(const m of (map2CourseData.throughRoute?.modules||[])){
                 const from=m.entrance.distance,to=m.exit.distance;
                 let prev=null;
                 const sample=[];
@@ -30,7 +30,7 @@
             }
             for(const c of complexes)for(const p of c.passages)
                 for(let i=1;i<p.nodes.length;i++)pushSeg(p.id+':'+i,p.nodes[i-1],p.nodes[i],10.5);
-            for(const g of window.starbladeMap2BuildingRoad.groups.filter(g=>g.open)){
+            for(const g of map2CourseData.buildingRoad.groups.filter(g=>g.open)){
                 const a={routeProgress:g.d-150,laneX:g.x,laneY:g.y};
                 pushSeg('aperture:'+g.d,a,{...a,routeProgress:g.d+150},12.5);
             }

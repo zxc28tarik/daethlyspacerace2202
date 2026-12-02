@@ -6,7 +6,7 @@
         const map2BuildingPassageAt=(d)=>{
             // MAP2-19: once building apertures have been organized, THEY are
             // the route. The old centre spline remains progress math only.
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             if(road?.knots?.length){
                 const knots=road.knots;
                 if(d<=knots[0].distance)return {x:knots[0].x,y:knots[0].y};

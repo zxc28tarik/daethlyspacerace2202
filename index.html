@@ -14064,6 +14064,23 @@
         map2CourseGroup.add(map2FinishPortal);
         map2CourseGroup.name='MAP2_KEEP_IT_LOW_COURSE';map2CourseGroup.visible=false;scene.add(map2CourseGroup);
         const MAP2_SECTION_LENGTH=2500;
+        // Shared runtime state. Keep existing external QA/diagnostic names as live aliases.
+        const map2CourseData=Object.create(null);
+        for(const [field,externalName] of [
+            ['buildingRoad','starbladeMap2BuildingRoad'],
+            ['throughRoute','starbladeMap2ThroughRoute'],
+            ['buildingColliders','starbladeMap2BuildingColliders'],
+            ['playablePassages','starbladeMap2PlayablePassages'],
+            ['fullGapSystem','starbladeMap2FullGapSystem'],
+            ['gapBlockSystem','starbladeMap2GapBlockSystem']
+        ]){
+            map2CourseData[field]=window[externalName];
+            Object.defineProperty(window,externalName,{
+                configurable:true,enumerable:true,
+                get:()=>map2CourseData[field],
+                set:value=>{map2CourseData[field]=value;}
+            });
+        }
         const map2Obstacles=[],map2Items=[],map2Gates=[],map2Sections=[];
         let map2CourseGpuReady=false;
         let map2CourseWarming=false;
@@ -15379,15 +15396,15 @@
             }
 
             const live=new Set(map2Obstacles);
-            const buildings=window.starbladeMap2BuildingColliders;
+            const buildings=map2CourseData.buildingColliders;
             for(let i=buildings.length-1;i>=0;i--)
                 if(!live.has(buildings[i]))buildings.splice(i,1);
 
         }
 
         function map2ReplaceDistrictAnchors(from,to,anchors){
-            for(const points of new Set([window.starbladeMap2ThroughRoute.routeAnchors,
-                                         window.starbladeMap2BuildingRoad.knots])){
+            for(const points of new Set([map2CourseData.throughRoute.routeAnchors,
+                                         map2CourseData.buildingRoad.knots])){
                 const first=points.findIndex(p=>p.distance>=from);
                 const after=points.findIndex(p=>p.distance>to);
                 const start=first<0?points.length:first;
@@ -16758,7 +16775,7 @@
         const map2BuildingPassageAt=(d)=>{
             // MAP2-19: once building apertures have been organized, THEY are
             // the route. The old centre spline remains progress math only.
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             if(road?.knots?.length){
                 const knots=road.knots;
                 if(d<=knots[0].distance)return {x:knots[0].x,y:knots[0].y};
@@ -17425,7 +17442,7 @@
                 .map(r=>({distance:r.d,x:r.x,y:r.y}))
                 .sort((a,b)=>a.distance-b.distance);
 
-            window.starbladeMap2BuildingRoad={
+            map2CourseData.buildingRoad={
                 groups:records,
                 knots,
                 coreKnots,
@@ -17461,7 +17478,7 @@
         // generated here: every anchor comes from an existing copied building.
 
         const map2BuildThroughBuildingRouteModules=()=>{
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             if(!road?.groups?.length)return [];
 
             const logical=map2LogicalBuildingGroups()
@@ -17572,7 +17589,7 @@
             road.knots=enriched;
             road.throughModules=modules;
 
-            window.starbladeMap2ThroughRoute={
+            map2CourseData.throughRoute={
                 philosophy:'BUILDINGS_HAVE_ENTRANCE_INTERIOR_EXIT',
                 modules,
                 moduleAnchors,
@@ -17602,8 +17619,8 @@
 
 
         const map2AddLongIndustrialBuildingBridges=(map2CloneExactMap4Station)=>{
-            const route=window.starbladeMap2ThroughRoute;
-            const road=window.starbladeMap2BuildingRoad;
+            const route=map2CourseData.throughRoute;
+            const road=map2CourseData.buildingRoad;
             if(!route?.modules?.length||!road?.knots?.length)return [];
 
             const base=route.modules.slice().sort((a,b)=>a.entrance.distance-b.entrance.distance);
@@ -17708,9 +17725,9 @@
         };
 
         const map2RetireLegacyCentralRoadScaffolding=()=>{
-            const route=window.starbladeMap2ThroughRoute;
+            const route=map2CourseData.throughRoute;
             const chains=window.starbladeMap2LongBuildingChains;
-            const building=window.starbladeMap2BuildingColliders||[];
+            const building=map2CourseData.buildingColliders||[];
             if(!route?.modules?.length||!chains?.chains?.length)return null;
 
             const longChains=chains.chains.filter(c=>c.span>=10000);
@@ -17839,7 +17856,7 @@
         };
 
         const map2RetireLegacyObstaclesOnBuildingRoute=()=>{
-            const route=window.starbladeMap2ThroughRoute;
+            const route=map2CourseData.throughRoute;
             if(!route?.routeAnchors?.length)return 0;
             let retired=0;
             const keep=[];
@@ -18064,7 +18081,7 @@
                 c.mesh.userData.map2PhysicalBuilding=true;
                 c.mesh.userData.map2BuildingCollider=true;
             }
-            window.starbladeMap2BuildingColliders=physical;
+            map2CourseData.buildingColliders=physical;
             const centre=physical.filter(o=>Math.abs(o.laneX)<=150).length;
             const overhead=physical.filter(o=>o.laneY>110).length;
             map2VisualStageStats.map4BuildingColliders=physical.length;
@@ -18076,9 +18093,9 @@
             return physical;
         };
         const map2AuthorArchitecturalChicaneChains=()=>{
-            const route=window.starbladeMap2ThroughRoute;
+            const route=map2CourseData.throughRoute;
             const chains=window.starbladeMap2LongBuildingChains;
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             if(!route?.modules?.length||!chains?.chains?.length||!road?.groups?.length||!road?.knots?.length)return null;
 
             const rootByName=map2BuildingRootIndex();
@@ -18339,8 +18356,8 @@
         };
 
         const map2GroundArchitecturalRoute=({map2VisualMats,addVisualBlock})=>{
-            const road=window.starbladeMap2BuildingRoad;
-            const route=window.starbladeMap2ThroughRoute;
+            const road=map2CourseData.buildingRoad;
+            const route=map2CourseData.throughRoute;
             if(!road?.groups?.length||!road?.knots?.length||!route?.modules?.length)return null;
 
             const rootByName=map2BuildingRootIndex();
@@ -18585,9 +18602,9 @@
             return summary;
         };
         const map2ShapeDecisionSightlines=()=>{
-            const play=window.starbladeMap2PlayablePassages;
-            const physical=window.starbladeMap2BuildingColliders||[];
-            const gap=window.starbladeMap2GapBlockSystem;
+            const play=map2CourseData.playablePassages;
+            const physical=map2CourseData.buildingColliders||[];
+            const gap=map2CourseData.gapBlockSystem;
             if(!play?.complexes?.length||!gap?.blocks?.length||!physical.length)return null;
 
             const roots=map2ExactBuildingRoots();
@@ -18615,7 +18632,7 @@
             // alternate branches. Match the independent MAP2-28 audit,
             // including all colliders (not just those tagged active).
             const primarySegments=[];
-            for(const m of (window.starbladeMap2ThroughRoute?.modules||[]).filter(m=>m.chicane)){
+            for(const m of (map2CourseData.throughRoute?.modules||[]).filter(m=>m.chicane)){
                 let prev=null;
                 for(let d=m.entrance.distance;d<=m.exit.distance+1;d+=70){
                     const dd=Math.min(d,m.exit.distance);
@@ -18861,7 +18878,7 @@
         };
 
         const map2BuildBuildingGapBlockSystem=(override=null)=>{
-            const road=window.starbladeMap2BuildingRoad;
+            const road=map2CourseData.buildingRoad;
             const chains=window.starbladeMap2LongBuildingChains;
             if(!road?.groups?.length||!chains?.chains?.length)return null;
 
@@ -19079,8 +19096,8 @@
                 styleCounts
             };
             if(override)return summary;
-            window.starbladeMap2FullGapSystem=null;
-            window.starbladeMap2GapBlockSystem=summary;
+            map2CourseData.fullGapSystem=null;
+            map2CourseData.gapBlockSystem=summary;
             Object.assign(map2VisualStageStats,{
                 gapSystemBlocks:summary.blockCount,
                 gapSystemDual:passageCounts.dual,
@@ -19093,8 +19110,8 @@
         };
 
         const map2BuildPlayableGapComplexes=(override=null)=>{
-            const sys=override||window.starbladeMap2GapBlockSystem;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const sys=override||map2CourseData.gapBlockSystem;
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys?.blocks?.length)return null;
 
             const roleForStyle=style=>({
@@ -19245,7 +19262,7 @@
                 sectorFrom:sys.from,sectorTo:sys.to
             };
             if(override)return summary;
-            window.starbladeMap2PlayablePassages=summary;
+            map2CourseData.playablePassages=summary;
             Object.assign(map2VisualStageStats,{
                 buildingRoleBlocks:sys.blocks.length,
                 playableGapComplexes:summary.playableComplexes,
@@ -19257,8 +19274,8 @@
         };
 
         const map2AuthorControlledChaos=()=>{
-            const sys=window.starbladeMap2GapBlockSystem;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const sys=map2CourseData.gapBlockSystem;
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys?.blocks?.length||!physical.length)return null;
 
             const rootByName=map2BuildingRootIndex();
@@ -19342,8 +19359,8 @@
 
         const map2RefineGapGroundAndCosts=()=>{
             const ground=window.starbladeMap2GroundedArchitecture;
-            const sys=window.starbladeMap2GapBlockSystem;
-            const play=window.starbladeMap2PlayablePassages;
+            const sys=map2CourseData.gapBlockSystem;
+            const play=map2CourseData.playablePassages;
             if(!ground||!sys?.blocks?.length||!play?.complexes?.length)return null;
             const pads=[],links=[];
             map2CourseGroup.updateMatrixWorld(true);
@@ -19399,7 +19416,7 @@
 
             // Precompute actual geometric branch difficulty once, after the
             // final shell transforms. No expensive route scanning per AI frame.
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             const metrics=[];
             for(const complex of play.complexes){
                 for(const passage of complex.passages){
@@ -19438,9 +19455,9 @@
         };
 
         const map2PropagateArchitecturalSectors=()=>{
-            const golden=window.starbladeMap2GapBlockSystem;
-            const goldenPlay=window.starbladeMap2PlayablePassages;
-            const road=window.starbladeMap2BuildingRoad;
+            const golden=map2CourseData.gapBlockSystem;
+            const goldenPlay=map2CourseData.playablePassages;
+            const road=map2CourseData.buildingRoad;
             if(!golden||!goldenPlay||!road?.groups?.length)return null;
             const all=road.groups.filter(g=>g.open&&map2Segment(g.d).kind==='TECH')
                 .slice().sort((a,b)=>a.d-b.d);
@@ -19455,7 +19472,7 @@
             const goldenNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
             const assignedNames=new Set(goldenNames);
             const rootByName=map2BuildingRootIndex();
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             const partitions=[];
             for(const g of pending){
                 const last=partitions[partitions.length-1];
@@ -19516,7 +19533,7 @@
             }
             const allComplexes=[...goldenPlay.complexes,...extraComplexes];
             const primary=[];
-            for(const m of (window.starbladeMap2ThroughRoute?.modules||[])){
+            for(const m of (map2CourseData.throughRoute?.modules||[])){
                 let prev=null;
                 for(let d=m.entrance.distance;d<=m.exit.distance+1;d+=70){
                     const dd=Math.min(d,m.exit.distance),q=map2BuildingPassageAt(dd);
@@ -19607,16 +19624,16 @@
             const full={goldenGroups:golden.groups,totalEligibleGroups:all.length,
                 coveredGroups:golden.groups+sectors.reduce((n,x)=>n+x.groups,0),
                 sectors,extraBlocks,extraComplexes,adjustments,droppedComplexes};
-            window.starbladeMap2FullGapSystem=full;
+            map2CourseData.fullGapSystem=full;
             return full;
         };
 
         const map2FinalizeArchitecturalRhythm=()=>{
-            const golden=window.starbladeMap2GapBlockSystem;
-            const full=window.starbladeMap2FullGapSystem;
-            const play=window.starbladeMap2PlayablePassages;
+            const golden=map2CourseData.gapBlockSystem;
+            const full=map2CourseData.fullGapSystem;
+            const play=map2CourseData.playablePassages;
             if(!golden||!full||!play)return null;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             const roots=map2ExactBuildingRoots();
             const rootByName=map2BuildingRootIndex(roots);
             const pilotNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
@@ -19629,7 +19646,7 @@
             };
             const safeSegments=[];
             const pushSeg=(id,a,b,r)=>safeSegments.push({id,a,b,r});
-            for(const m of (window.starbladeMap2ThroughRoute?.modules||[])){
+            for(const m of (map2CourseData.throughRoute?.modules||[])){
                 const from=m.entrance.distance,to=m.exit.distance;
                 let prev=null;
                 const sample=[];
@@ -19643,7 +19660,7 @@
             }
             for(const c of complexes)for(const p of c.passages)
                 for(let i=1;i<p.nodes.length;i++)pushSeg(p.id+':'+i,p.nodes[i-1],p.nodes[i],10.5);
-            for(const g of window.starbladeMap2BuildingRoad.groups.filter(g=>g.open)){
+            for(const g of map2CourseData.buildingRoad.groups.filter(g=>g.open)){
                 const a={routeProgress:g.d-150,laneX:g.x,laneY:g.y};
                 pushSeg('aperture:'+g.d,a,{...a,routeProgress:g.d+150},12.5);
             }
@@ -20066,8 +20083,8 @@
             // A new frontage collider is moved outward or omitted if it touches
             // any authored route segment.
             const allComplexes=[
-                ...(window.starbladeMap2PlayablePassages?.complexes||[]),
-                ...(window.starbladeMap2FullGapSystem?.extraComplexes||[])
+                ...(map2CourseData.playablePassages?.complexes||[]),
+                ...(map2CourseData.fullGapSystem?.extraComplexes||[])
             ];
             const obstacleHitsAuthoredRoute=(o)=>{
                 const from=Math.max(0,o.routeProgress-o.halfDepth-90);
@@ -20206,7 +20223,7 @@
             // Physics is coarser than the visual instancing for FPS. Each long box
             // corresponds to several overlapping real Map4 towers, producing a
             // continuous physical frontage while keeping collision checks bounded.
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             for(const seg of techSegments){
                 const from=seg.from*MAP2_DISTANCE,to=seg.to*MAP2_DISTANCE;
                 let block=0;
@@ -20242,7 +20259,7 @@
                     }
                 }
             }
-            window.starbladeMap2BuildingColliders=physical;
+            map2CourseData.buildingColliders=physical;
 
             for(const {section,part,matrices} of batches.values()){
                 const geometry=map2StaticBatchGeometry(part.geometry,matrices);
@@ -20280,11 +20297,11 @@
 
         const map2ReconcileWideUrbanPassages=()=>{
             const sys=window.starbladeMap2WideUrbanCourse;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys||!physical.length)return null;
             const complexes=[
-                ...(window.starbladeMap2PlayablePassages?.complexes||[]),
-                ...(window.starbladeMap2FullGapSystem?.extraComplexes||[])
+                ...(map2CourseData.playablePassages?.complexes||[]),
+                ...(map2CourseData.fullGapSystem?.extraComplexes||[])
             ];
             const touchesFinalRoute=(o)=>{
                 const from=Math.max(0,o.routeProgress-o.halfDepth-90);
@@ -20353,13 +20370,13 @@
         const map2SealWideUrbanEscapePaths=()=>{
             const sys=window.starbladeMap2WideUrbanCourse;
             const world=window.starbladeMap2WorldCity;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys||!world)return null;
 
             const shipRadius=BOUNDARY_RULES.playerWingHalfSpan+6;
             const complexes=[
-                ...(window.starbladeMap2PlayablePassages?.complexes||[]),
-                ...(window.starbladeMap2FullGapSystem?.extraComplexes||[])
+                ...(map2CourseData.playablePassages?.complexes||[]),
+                ...(map2CourseData.fullGapSystem?.extraComplexes||[])
             ];
             const touchesFinalRoute=(o,radius=shipRadius)=>{
                 const from=Math.max(0,o.routeProgress-o.halfDepth-110);
@@ -20995,7 +21012,7 @@
         }
 
         const map2RetireLegacyRoadVisuals=()=>{
-            const modules=window.starbladeMap2ThroughRoute.modules;
+            const modules=map2CourseData.throughRoute.modules;
             const chains=window.starbladeMap2LongBuildingChains.chains||[];
             const covered=d=>modules.some(m=>d>=m.entrance.distance-240&&d<=m.exit.distance+240)||
                 chains.some(c=>c.span>=10000&&d>=c.from&&d<=c.to);
@@ -21192,8 +21209,8 @@
         // The hidden spline still supplies longitudinal progress only; lateral and
         // vertical targets come from the enriched real-building aperture anchors.
         function map2ThroughRouteTargetAt(progress,lookAhead=0){
-            const route=window.starbladeMap2ThroughRoute;
-            const anchors=route?.routeAnchors||window.starbladeMap2BuildingRoad?.knots;
+            const route=map2CourseData.throughRoute;
+            const anchors=route?.routeAnchors||map2CourseData.buildingRoad?.knots;
             if(!anchors?.length)return null;
             const d=THREE.MathUtils.clamp(progress+lookAhead,0,MAP2_DISTANCE);
             if(map2Segment(d).kind!=='TECH')return null;
@@ -21251,9 +21268,9 @@
             }
             if(map2TransferFork&&distance>=35000&&distance<45000)
                 return distance>=map2TransferFork.from&&distance<=map2TransferFork.to?map2TransferFork:null;
-            const sys=window.starbladeMap2PlayablePassages;
+            const sys=map2CourseData.playablePassages;
             return sys?.complexes?.find(c=>distance>=c.from&&distance<=c.to)||
-                window.starbladeMap2FullGapSystem?.extraComplexes?.find(c=>distance>=c.from&&distance<=c.to)||null;
+                map2CourseData.fullGapSystem?.extraComplexes?.find(c=>distance>=c.from&&distance<=c.to)||null;
         }
 
 

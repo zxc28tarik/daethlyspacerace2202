@@ -2,8 +2,8 @@
         // The hidden spline still supplies longitudinal progress only; lateral and
         // vertical targets come from the enriched real-building aperture anchors.
         function map2ThroughRouteTargetAt(progress,lookAhead=0){
-            const route=window.starbladeMap2ThroughRoute;
-            const anchors=route?.routeAnchors||window.starbladeMap2BuildingRoad?.knots;
+            const route=map2CourseData.throughRoute;
+            const anchors=route?.routeAnchors||map2CourseData.buildingRoad?.knots;
             if(!anchors?.length)return null;
             const d=THREE.MathUtils.clamp(progress+lookAhead,0,MAP2_DISTANCE);
             if(map2Segment(d).kind!=='TECH')return null;
@@ -61,9 +61,9 @@
             }
             if(map2TransferFork&&distance>=35000&&distance<45000)
                 return distance>=map2TransferFork.from&&distance<=map2TransferFork.to?map2TransferFork:null;
-            const sys=window.starbladeMap2PlayablePassages;
+            const sys=map2CourseData.playablePassages;
             return sys?.complexes?.find(c=>distance>=c.from&&distance<=c.to)||
-                window.starbladeMap2FullGapSystem?.extraComplexes?.find(c=>distance>=c.from&&distance<=c.to)||null;
+                map2CourseData.fullGapSystem?.extraComplexes?.find(c=>distance>=c.from&&distance<=c.to)||null;
         }
 
 

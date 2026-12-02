@@ -1,6 +1,6 @@
         const map2AuthorControlledChaos=()=>{
-            const sys=window.starbladeMap2GapBlockSystem;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const sys=map2CourseData.gapBlockSystem;
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys?.blocks?.length||!physical.length)return null;
 
             const rootByName=map2BuildingRootIndex();
@@ -84,8 +84,8 @@
 
         const map2RefineGapGroundAndCosts=()=>{
             const ground=window.starbladeMap2GroundedArchitecture;
-            const sys=window.starbladeMap2GapBlockSystem;
-            const play=window.starbladeMap2PlayablePassages;
+            const sys=map2CourseData.gapBlockSystem;
+            const play=map2CourseData.playablePassages;
             if(!ground||!sys?.blocks?.length||!play?.complexes?.length)return null;
             const pads=[],links=[];
             map2CourseGroup.updateMatrixWorld(true);
@@ -141,7 +141,7 @@
 
             // Precompute actual geometric branch difficulty once, after the
             // final shell transforms. No expensive route scanning per AI frame.
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             const metrics=[];
             for(const complex of play.complexes){
                 for(const passage of complex.passages){

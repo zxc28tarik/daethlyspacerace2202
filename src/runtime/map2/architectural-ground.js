@@ -1,6 +1,6 @@
         const map2GroundArchitecturalRoute=({map2VisualMats,addVisualBlock})=>{
-            const road=window.starbladeMap2BuildingRoad;
-            const route=window.starbladeMap2ThroughRoute;
+            const road=map2CourseData.buildingRoad;
+            const route=map2CourseData.throughRoute;
             if(!road?.groups?.length||!road?.knots?.length||!route?.modules?.length)return null;
 
             const rootByName=map2BuildingRootIndex();

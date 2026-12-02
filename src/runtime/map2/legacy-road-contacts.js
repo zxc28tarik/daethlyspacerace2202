@@ -1,7 +1,7 @@
         const map2RetireLegacyCentralRoadScaffolding=()=>{
-            const route=window.starbladeMap2ThroughRoute;
+            const route=map2CourseData.throughRoute;
             const chains=window.starbladeMap2LongBuildingChains;
-            const building=window.starbladeMap2BuildingColliders||[];
+            const building=map2CourseData.buildingColliders||[];
             if(!route?.modules?.length||!chains?.chains?.length)return null;
 
             const longChains=chains.chains.filter(c=>c.span>=10000);
@@ -130,7 +130,7 @@
         };
 
         const map2RetireLegacyObstaclesOnBuildingRoute=()=>{
-            const route=window.starbladeMap2ThroughRoute;
+            const route=map2CourseData.throughRoute;
             if(!route?.routeAnchors?.length)return 0;
             let retired=0;
             const keep=[];
@@ -355,7 +355,7 @@
                 c.mesh.userData.map2PhysicalBuilding=true;
                 c.mesh.userData.map2BuildingCollider=true;
             }
-            window.starbladeMap2BuildingColliders=physical;
+            map2CourseData.buildingColliders=physical;
             const centre=physical.filter(o=>Math.abs(o.laneX)<=150).length;
             const overhead=physical.filter(o=>o.laneY>110).length;
             map2VisualStageStats.map4BuildingColliders=physical.length;
