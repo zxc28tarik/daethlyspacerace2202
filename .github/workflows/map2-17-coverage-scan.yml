@@ -12,6 +12,8 @@ permissions:
   contents: write
 jobs:
   apply-and-qa:
+    # Historical patch jobs must not run from the canonical main branch.
+    if: github.ref == 'refs/heads/codex/map2-17-measure-and-fill-industrial'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:

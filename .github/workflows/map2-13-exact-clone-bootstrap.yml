@@ -10,6 +10,8 @@ permissions:
   contents: write
 jobs:
   patch:
+    # Historical patch jobs must not run from the canonical main branch.
+    if: github.ref == 'refs/heads/codex/map2-13-exact-map4-station-clones'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

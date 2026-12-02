@@ -13,6 +13,8 @@ permissions:
   contents: write
 jobs:
   apply-and-qa:
+    # Historical patch jobs must not run from the canonical main branch.
+    if: github.ref == 'refs/heads/codex/map2-19-buildings-are-the-road'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
