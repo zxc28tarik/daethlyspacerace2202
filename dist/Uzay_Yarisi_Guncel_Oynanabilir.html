@@ -8140,6 +8140,13 @@
             return 4;
         }
 
+
+        function map4IndustrialPhaseActive(){
+            return state.activeMap===MAP_MODES.MAP4 && state.map4Phase===3;
+        }
+        function map4IndustrialDetailActive(){
+            return map4IndustrialPhaseActive() && h4Gfx10ProfileName!=='LOW';
+        }
         // W03: Three optional paths in the first valley. No mandatory tunnel.
         // The west gorge gives a tangible speed advantage, the east flank gives
         // extra hunter opportunities, and the center remains wide and safe.
@@ -12274,6 +12281,18 @@
             return geometry;
         }
 
+
+        // Common attribute layout for authored non-indexed industrial geometry.
+        // Bounds and primitive disposal stay with the caller.
+        function createColoredBakedGeometry(positions,normals,colors,uvs,name){
+            const geometry=new THREE.BufferGeometry();
+            geometry.name=name;
+            geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+            geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+            geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+            geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+            return geometry;
+        }
         // NEXT11C4: deliberately AUTHORED large-scale industrial hero
         // architecture, not scaled primitive placeholders. Build three
         // separate multi-part geometries, each baked into one BufferGeometry
@@ -12425,18 +12444,10 @@
                 }
                 add(arc,0,.15,-.38,.74,.74,.74,purple,0,0,Math.PI*.2);
             }
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=['MAP4_GFX11C4_AUTHORED_REFINERY',
+            const geometry=createColoredBakedGeometry(pos,normal,color,uv,
+                ['MAP4_GFX11C4_AUTHORED_REFINERY',
                 'MAP4_GFX11C4_AUTHORED_COOLING',
-                'MAP4_GFX11C4_AUTHORED_REACTOR'][family];
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(pos,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normal,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(color,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uv,2));
+                'MAP4_GFX11C4_AUTHORED_REACTOR'][family]);
             geometry.computeBoundingSphere();
             geometry.computeBoundingBox();
             h4Gfx11c4Stats.geometryTriangles.push(pos.length/9);
@@ -12816,18 +12827,10 @@
                 add(box,.56,.11,.31,.20,.04,.20,steel);
             }
             shapes.forEach(g=>g.dispose());
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=['MAP4_GFX11C6_REFINERY_SKYLINE',
+            const geometry=createColoredBakedGeometry(points,normals,colors,uvs,
+                ['MAP4_GFX11C6_REFINERY_SKYLINE',
                 'MAP4_GFX11C6_ASSEMBLY_GANTRY',
-                'MAP4_GFX11C6_POWER_TRANSFORMER'][family];
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(points,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+                'MAP4_GFX11C6_POWER_TRANSFORMER'][family]);
             geometry.computeBoundingBox();geometry.computeBoundingSphere();
             return geometry;
         }
@@ -12898,8 +12901,7 @@
         function h4Gfx11c6UpdateQuality(){
             if(!h4Gfx11c6Root)return;
             h4Gfx11c6Root.visible=h4Gfx11c6Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
         }
 
 
@@ -13031,8 +13033,7 @@
         }
         function h4Gfx11c7UpdateQuality(){
             const active=h4Gfx11c7Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             for(const entry of h4Gfx11c7HeroMatrices){
                 if(entry.active!==active){
                     entry.mesh.setMatrixAt(entry.index,
@@ -13132,18 +13133,10 @@
                 }
             }
             box.dispose();
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=tower?
+            const geometry=createColoredBakedGeometry(positions,normals,colors,uvs,
+                tower?
                 'MAP4_GFX11C8_SCULPTED_TOWER_COOLING_FLUTES':
-                'MAP4_GFX11C8_INDUSTRIAL_LV_VENT_FACADE';
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(positions,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+                'MAP4_GFX11C8_INDUSTRIAL_LV_VENT_FACADE');
             geometry.computeBoundingBox();geometry.computeBoundingSphere();
             return geometry;
         }
@@ -13278,12 +13271,10 @@
         function h4Gfx11c8UpdateQuality(){
             if(!h4Gfx11c8Root)return;
             const active=h4Gfx11c8Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c8Root.visible=active;
             const fallback=h4Gfx11c7Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW'?
+                map4IndustrialDetailActive()?
                     h4Gfx11c8GroundFallback.styled:
                     h4Gfx11c8GroundFallback.original;
             const target=active?h4Gfx11c8GroundMaterial:fallback;
@@ -13446,19 +13437,11 @@
                 }
             }
             for(const g of primitives)g.dispose();
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=['MAP4_GFX11C9_WORKING_ROOFTOP',
+            const geometry=createColoredBakedGeometry(pos,normal,color,uv,
+                ['MAP4_GFX11C9_WORKING_ROOFTOP',
                 'MAP4_GFX11C9_TOWER_EXHAUST',
                 'MAP4_GFX11C9_RING_FREE_POWER_PLANT',
-                'MAP4_GFX11C9_OPEN_PIPE_AND_BRIDGE_TRUSS'][type];
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(pos,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normal,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(color,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uv,2));
+                'MAP4_GFX11C9_OPEN_PIPE_AND_BRIDGE_TRUSS'][type]);
             geometry.computeBoundingBox();geometry.computeBoundingSphere();
             return geometry;
         }
@@ -13603,8 +13586,7 @@
             if(!h4Gfx11c9Root)return;
             const active=h4Gfx11c9Stats.lookEnabled &&
                 h4Gfx11c7Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c9Root.visible=active;
             for(const entry of h4Gfx11c9EnergyEntries){
                 if(entry.c9Active!==active||
@@ -13746,20 +13728,12 @@
                         i%2?blade:dark,0,0,-.15);
             }
             geom.forEach(g=>g.dispose());
-            const result=new THREE.BufferGeometry();
-            result.name=[
+            const result=createColoredBakedGeometry(positions,normals,colors,uvs,
+                [
                 'MAP4_GFX11C10_ORIGINAL_HEAT_RECOVERY_GEOMETRY',
                 'MAP4_GFX11C10_ORIGINAL_TRANSFER_GEOMETRY',
                 'MAP4_GFX11C10_ORIGINAL_RECLAMATION_GEOMETRY'
-            ][family];
-            result.setAttribute('position',
-                new THREE.Float32BufferAttribute(positions,3));
-            result.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            result.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            result.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+            ][family]);
             result.computeBoundingBox();result.computeBoundingSphere();
             return result;
         }
@@ -13939,8 +13913,7 @@
         function h4Gfx11c10UpdateQuality(){
             if(!h4Gfx11c10Root)return;
             h4Gfx11c10Root.visible=h4Gfx11c10Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
         }
 
 
@@ -14035,17 +14008,9 @@
                 }
             }
             plain.dispose();primitive.dispose();
-            const geo=new THREE.BufferGeometry();
-            geo.name=isTower?'MAP4_GFX11C11_SEVEN_SIDED_INTAKE':
-                'MAP4_GFX11C11_FUNCTIONAL_WALL_BAYS';
-            geo.setAttribute('position',
-                new THREE.Float32BufferAttribute(pos,3));
-            geo.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normal,3));
-            geo.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geo.setAttribute('uv',
-                new THREE.Float32BufferAttribute(tex,2));
+            const geo=createColoredBakedGeometry(pos,normal,colors,tex,
+                isTower?'MAP4_GFX11C11_SEVEN_SIDED_INTAKE':
+                'MAP4_GFX11C11_FUNCTIONAL_WALL_BAYS');
             geo.computeBoundingSphere();
             return geo;
         }
@@ -14146,8 +14111,7 @@
         function h4Gfx11c11UpdateQuality(){
             if(!h4Gfx11c11Root)return;
             const active=h4Gfx11c11Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4&&state.map4Phase===3 &&
-                h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c11Root.visible=active;
             for(const item of h4Gfx11c11Entries){
                 const target=active?item.styled:item.original;
@@ -14281,17 +14245,9 @@
                     add(0,-.26+j*.26,.06,-.33,.035,.51,.04,iron);
             }
             sources.forEach(g=>g.dispose());
-            const geo=new THREE.BufferGeometry();
-            geo.name=family===0?'MAP4_GFX11C12_ORIGINAL_SEPARATION_RIDGE':
-                'MAP4_GFX11C12_ORIGINAL_LIFTING_WORKS';
-            geo.setAttribute('position',
-                new THREE.Float32BufferAttribute(xyz,3));
-            geo.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            geo.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geo.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+            const geo=createColoredBakedGeometry(xyz,normals,colors,uvs,
+                family===0?'MAP4_GFX11C12_ORIGINAL_SEPARATION_RIDGE':
+                'MAP4_GFX11C12_ORIGINAL_LIFTING_WORKS');
             geo.computeBoundingSphere();
             return geo;
         }
@@ -14393,8 +14349,7 @@
         function h4Gfx11c12UpdateQuality(){
             if(!h4Gfx11c12Root)return;
             const active=h4Gfx11c12Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c12Root.visible=active;
             for(const ring of h4Gfx11c12Ornaments){
                 const target=active?ring.faded:
@@ -14748,9 +14703,7 @@
         }
         function h4Gfx11c17UpdateQuality(){
             if(!h4Gfx11c17Root)return;
-            const active=h4Gfx11c17Stats.lookEnabled&&
-                state.activeMap===MAP_MODES.MAP4&&
-                state.map4Phase===3;
+            const active=h4Gfx11c17Stats.lookEnabled&&map4IndustrialPhaseActive();
             h4Gfx11c17Root.visible=active;
             h4Gfx11c17Fine.visible=active&&
                 h4Gfx10ProfileName!=='LOW';

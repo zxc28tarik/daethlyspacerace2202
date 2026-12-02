@@ -340,9 +340,7 @@
         }
         function h4Gfx11c17UpdateQuality(){
             if(!h4Gfx11c17Root)return;
-            const active=h4Gfx11c17Stats.lookEnabled&&
-                state.activeMap===MAP_MODES.MAP4&&
-                state.map4Phase===3;
+            const active=h4Gfx11c17Stats.lookEnabled&&map4IndustrialPhaseActive();
             h4Gfx11c17Root.visible=active;
             h4Gfx11c17Fine.visible=active&&
                 h4Gfx10ProfileName!=='LOW';

@@ -111,18 +111,10 @@
                 add(box,.56,.11,.31,.20,.04,.20,steel);
             }
             shapes.forEach(g=>g.dispose());
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=['MAP4_GFX11C6_REFINERY_SKYLINE',
+            const geometry=createColoredBakedGeometry(points,normals,colors,uvs,
+                ['MAP4_GFX11C6_REFINERY_SKYLINE',
                 'MAP4_GFX11C6_ASSEMBLY_GANTRY',
-                'MAP4_GFX11C6_POWER_TRANSFORMER'][family];
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(points,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+                'MAP4_GFX11C6_POWER_TRANSFORMER'][family]);
             geometry.computeBoundingBox();geometry.computeBoundingSphere();
             return geometry;
         }
@@ -193,8 +185,7 @@
         function h4Gfx11c6UpdateQuality(){
             if(!h4Gfx11c6Root)return;
             h4Gfx11c6Root.visible=h4Gfx11c6Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
         }
 
 

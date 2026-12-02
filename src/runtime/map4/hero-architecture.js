@@ -149,18 +149,10 @@
                 }
                 add(arc,0,.15,-.38,.74,.74,.74,purple,0,0,Math.PI*.2);
             }
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=['MAP4_GFX11C4_AUTHORED_REFINERY',
+            const geometry=createColoredBakedGeometry(pos,normal,color,uv,
+                ['MAP4_GFX11C4_AUTHORED_REFINERY',
                 'MAP4_GFX11C4_AUTHORED_COOLING',
-                'MAP4_GFX11C4_AUTHORED_REACTOR'][family];
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(pos,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normal,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(color,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uv,2));
+                'MAP4_GFX11C4_AUTHORED_REACTOR'][family]);
             geometry.computeBoundingSphere();
             geometry.computeBoundingBox();
             h4Gfx11c4Stats.geometryTriangles.push(pos.length/9);

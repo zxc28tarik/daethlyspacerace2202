@@ -126,8 +126,7 @@
         }
         function h4Gfx11c7UpdateQuality(){
             const active=h4Gfx11c7Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             for(const entry of h4Gfx11c7HeroMatrices){
                 if(entry.active!==active){
                     entry.mesh.setMatrixAt(entry.index,

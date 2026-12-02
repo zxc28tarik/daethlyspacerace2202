@@ -78,18 +78,10 @@
                 }
             }
             box.dispose();
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=tower?
+            const geometry=createColoredBakedGeometry(positions,normals,colors,uvs,
+                tower?
                 'MAP4_GFX11C8_SCULPTED_TOWER_COOLING_FLUTES':
-                'MAP4_GFX11C8_INDUSTRIAL_LV_VENT_FACADE';
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(positions,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+                'MAP4_GFX11C8_INDUSTRIAL_LV_VENT_FACADE');
             geometry.computeBoundingBox();geometry.computeBoundingSphere();
             return geometry;
         }
@@ -224,12 +216,10 @@
         function h4Gfx11c8UpdateQuality(){
             if(!h4Gfx11c8Root)return;
             const active=h4Gfx11c8Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c8Root.visible=active;
             const fallback=h4Gfx11c7Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW'?
+                map4IndustrialDetailActive()?
                     h4Gfx11c8GroundFallback.styled:
                     h4Gfx11c8GroundFallback.original;
             const target=active?h4Gfx11c8GroundMaterial:fallback;
