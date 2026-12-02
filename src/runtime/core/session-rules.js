@@ -21,6 +21,7 @@
         });
         // Player and rival engine energy use the same normal-race rates.
         const RACE_ENGINE_ENERGY=Object.freeze({brakeRegen:14,normalRegen:10,boostDrain:16});
+        const RACE_INITIAL_RESOURCES=Object.freeze({shield:100,energy:100});
         // AI-24: Engel lazeri iki namludan aynı anda çıkar; her çift atış boost enerjisinden harcar.
         const OBSTACLE_LASER_ENERGY_COST = 3;
         // AI-32: Her pilot için AYNI ihtiyaç-temelli kutu havuzu. Temel oranlar

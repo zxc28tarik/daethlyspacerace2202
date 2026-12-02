@@ -107,20 +107,15 @@
             // Normal ivmelenme ve sınıra bağlı hedef hız aynı geçişte hesaplanır.
             // 5000 km/s boost dışarıda kademeli yavaşlar; hasar artık çok daha yumuşak.
             const frictionTarget = desiredSpeed * f.factor;
-            const response=1-Math.pow(1-Math.min(1,5*dt),raceFlightScale());
+            const response=raceFlightResponse(5,dt,raceFlightScale());
             ship.currentSpeed += (frictionTarget - ship.currentSpeed) * response;
             if (!f.level) return;
             ship.currentSpeed = Math.max(0, ship.currentSpeed);
             if (ship.powerShieldTimer <= 0 && f.damagePerSecond > 0) {
                 const damage = f.damagePerSecond * dt;
-                if(map2Active() && isPlayer){
-                    const receivedDamage = map2PlayerShieldDamage(damage);
-                    ship.shield = Math.max(0, ship.shield - receivedDamage);
-                    ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + receivedDamage;
-                }else{
-                    ship.shield = Math.max(0, ship.shield - damage);
-                    ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + damage;
-                }
+                const receivedDamage = map2Active() && isPlayer ? map2PlayerShieldDamage(damage) : damage;
+                ship.shield = Math.max(0, ship.shield - receivedDamage);
+                ship.boundaryDamageTotal = (ship.boundaryDamageTotal || 0) + receivedDamage;
                 if(isPlayer&&state.activeMap===MAP_MODES.MAP4)
                     state.h4Power.lastDamageAt=state.raceTime;
                 if (isPlayer && ship.shield <= 0) {

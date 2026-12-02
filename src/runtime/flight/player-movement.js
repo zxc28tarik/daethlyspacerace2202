@@ -14,20 +14,20 @@
                 let targetSpeed = state.baseSpeed;
                 if (braking) {
                     targetSpeed = RACE_SPEEDS.BRAKE;
-                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.brakeRegen);
+                    if(!h4PowerActive) regenerateRaceEngineEnergy(state,dt,RACE_ENGINE_ENERGY.brakeRegen);
                 } else if (itemTurbo) {
                     // Hyper Turbo: both players and AI retain the same item speed.
                     targetSpeed = RACE_SPEEDS.HYPER;
-                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                    if(!h4PowerActive) regenerateRaceEngineEnergy(state,dt,RACE_ENGINE_ENERGY.normalRegen);
                 } else if (boosting) {
                     targetSpeed = RACE_SPEEDS.BOOST *
                         (h4PowerActive?H4_POWER_PROFILES[state.h4Power.mode].boost:1);
                     const beforeBoostEnergy = state.energy;
-                    state.energy = Math.max(0, state.energy - dt * RACE_ENGINE_ENERGY.boostDrain);
+                    drainRaceBoostEnergy(state,dt);
                     state.boostEnergySpent += beforeBoostEnergy - state.energy;
                     if(h4PowerActive) state.h4Power.lastBoostAt=state.raceTime;
                 } else if(!h4PowerActive) {
-                    state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
+                    regenerateRaceEngineEnergy(state,dt,RACE_ENGINE_ENERGY.normalRegen);
                 }
                 if(h4PowerActive)
                     h4PowerTick(dt,boosting&&!braking&&!itemTurbo,braking,itemTurbo);
@@ -78,19 +78,14 @@
                 const nextPlayerProgress = map4Advance(prevPlayerProgress,state.currentSpeed,dt,state);
 
                 // Oyuncu Bitiş Çizgisi Geçişi ve İnterpolasyonlu Bitiş Zamanı Hesabı
-                if (nextPlayerProgress >= RACE_ROUTE_NOMINAL_DISTANCE &&
-                    state.activeMap===MAP_MODES.MAP4 &&
-                    state.laneY < MAP4_PHASES.orbitAltitude) {
+                if (raceFinishRequiresClimb(state,nextPlayerProgress)) {
                     state.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE-65;
                     if(state.map4ClimbWarningTime<state.raceTime){
                         state.map4ClimbWarningTime=state.raceTime+3;
                         showCenterAnnouncement('YÖRÜNGE ÇIKIŞI','↑ İLE YÜKSEL · İRTİFA GEREKLİ');
                     }
                 } else if (nextPlayerProgress >= RACE_ROUTE_NOMINAL_DISTANCE) {
-                    state.finished = true;
-                    state.finishTime = interpolatedRaceFinishTime(prevPlayerProgress,nextPlayerProgress,RACE_ROUTE_NOMINAL_DISTANCE,prevRaceTime,dt);
-                    state.routeProgress = RACE_ROUTE_NOMINAL_DISTANCE;
-                    state.currentSpeed = 0;
+                    markRaceShipFinished(state,prevPlayerProgress,nextPlayerProgress,prevRaceTime,dt);
                     state.isFiring = false;
                     state.barrelRollTimer = 0;
                     state.postFinishWaitTimer = 0;

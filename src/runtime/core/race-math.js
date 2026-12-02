@@ -44,3 +44,26 @@
             }
             return hi;
         }
+
+        // Shared engine accounting; the caller retains braking/boost precedence.
+        function regenerateRaceEngineEnergy(ship,dt,rate){
+            ship.energy=Math.min(100,ship.energy+dt*rate);
+        }
+        function drainRaceBoostEnergy(ship,dt){
+            ship.energy=Math.max(0,ship.energy-dt*RACE_ENGINE_ENERGY.boostDrain);
+        }
+
+        // Same response curve for speed and steering, with caller-specific coefficients.
+        function raceFlightResponse(rate,dt,flightScale){
+            return 1-Math.pow(1-Math.min(1,rate*dt),flightScale);
+        }
+        function raceFinishRequiresClimb(ship,nextProgress){
+            return nextProgress>=RACE_ROUTE_NOMINAL_DISTANCE &&
+                state.activeMap===MAP_MODES.MAP4 && ship.laneY<MAP4_PHASES.orbitAltitude;
+        }
+        function markRaceShipFinished(ship,previous,next,previousTime,dt){
+            ship.finished=true;
+            ship.finishTime=interpolatedRaceFinishTime(previous,next,RACE_ROUTE_NOMINAL_DISTANCE,previousTime,dt);
+            ship.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE;
+            ship.currentSpeed=0;
+        }

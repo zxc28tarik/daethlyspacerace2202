@@ -16,8 +16,8 @@
 
         function resetRaceCoreState() {
             state.stage = 1;
-            state.shield = 100;
-            state.energy = 100;
+            state.shield = RACE_INITIAL_RESOURCES.shield;
+            state.energy = RACE_INITIAL_RESOURCES.energy;
             h4PowerReset();
         }
 
