@@ -1,6 +1,6 @@
         function buildMap2CourseSections(guideMat) {
-            for(let from=0;from<MAP2_DISTANCE;from+=2500){
-                const section=new THREE.Group();const to=Math.min(MAP2_DISTANCE,from+2500);
+            for(let from=0;from<MAP2_DISTANCE;from+=MAP2_SECTION_LENGTH){
+                const section=new THREE.Group();const to=Math.min(MAP2_DISTANCE,from+MAP2_SECTION_LENGTH);
                 section.userData.from=from;section.userData.to=to;
                 // MAP2-27: the real buildings define TECH, not continuous painted rails.
                 // Retain the original rails only in non-TECH sectors, split exactly at boundaries.

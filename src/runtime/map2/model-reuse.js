@@ -1,6 +1,6 @@
         // Independent model transforms and visual copies; the model library is the source.
         function map2CourseSectionAt(d) {
-            return map2Sections[Math.min(map2Sections.length-1,Math.floor(d/2500))];
+            return map2Sections[Math.min(map2Sections.length-1,Math.floor(d/MAP2_SECTION_LENGTH))];
         }
 
         const map2FrameMatrix=(d,side=0,up=0)=>{

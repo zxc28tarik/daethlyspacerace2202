@@ -1,9 +1,7 @@
         function tickFlightPlayerPose(dt, moveX, normMouseX, normMouseY) {
             // Rota Çerçevesi Üzerinden Dünya Konumu Hesabı
             const routeFrame = getRaceFrameAtDistance(state.routeProgress);
-            state.pos.copy(routeFrame.center)
-                .addScaledVector(routeFrame.right, state.laneX)
-                .addScaledVector(routeFrame.up, state.laneY);
+            courseFramePosition(routeFrame,state.laneX,state.laneY,state.pos);
 
             // Bitiş halkası animasyonu
             finishGateGroup.rotation.z += dt * 0.8;
@@ -36,11 +34,7 @@
             state.roll += (targetRoll - state.roll) * 10 * dt;
 
             // Rotanın temel yönelim matrisi (Yerel -Z ekseni routeFrame.tangent yönüne bakar)
-            const routeBasisMatrix = new THREE.Matrix4().makeBasis(
-                routeFrame.right,
-                routeFrame.up,
-                routeFrame.tangent.clone().negate()
-            );
+            const routeBasisMatrix = courseFrameBasis(routeFrame);
             const routeQuat = new THREE.Quaternion().setFromRotationMatrix(routeBasisMatrix);
 
             const localEuler = new THREE.Euler(state.pitch, state.yaw, state.roll, 'YXZ');
@@ -51,9 +45,7 @@
 
             // İstasyon virajlı rotanın ilerisine taşınır, ancak sürüş koridorunun dışında kalır.
             const stationFrame = getRaceFrameAtDistance(Math.min(RACE_ROUTE_NOMINAL_DISTANCE, state.routeProgress + 2600));
-            stationGroup.position.copy(stationFrame.center)
-                .addScaledVector(stationFrame.right, -220)
-                .addScaledVector(stationFrame.up, 180);
+            courseFramePosition(stationFrame,-220,180,stationGroup.position);
 
             // Kamera: FPS sabit ve temiz, CHASE ise geminin arkasından yumuşak takip eder.
             if (state.cameraMode === 'CHASE') {

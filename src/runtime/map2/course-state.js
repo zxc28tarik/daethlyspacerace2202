@@ -5,6 +5,7 @@
         map2FinishPortal.visible=false;
         map2CourseGroup.add(map2FinishPortal);
         map2CourseGroup.name='MAP2_KEEP_IT_LOW_COURSE';map2CourseGroup.visible=false;scene.add(map2CourseGroup);
+        const MAP2_SECTION_LENGTH=2500;
         const map2Obstacles=[],map2Items=[],map2Gates=[],map2Sections=[];
         let map2CourseGpuReady=false;
         let map2CourseWarming=false;

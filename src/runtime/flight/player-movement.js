@@ -14,20 +14,20 @@
                 let targetSpeed = state.baseSpeed;
                 if (braking) {
                     targetSpeed = RACE_SPEEDS.BRAKE;
-                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * 14);
+                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.brakeRegen);
                 } else if (itemTurbo) {
                     // Hyper Turbo: both players and AI retain the same item speed.
                     targetSpeed = RACE_SPEEDS.HYPER;
-                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * 10);
+                    if(!h4PowerActive) state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
                 } else if (boosting) {
                     targetSpeed = RACE_SPEEDS.BOOST *
                         (h4PowerActive?H4_POWER_PROFILES[state.h4Power.mode].boost:1);
                     const beforeBoostEnergy = state.energy;
-                    state.energy = Math.max(0, state.energy - dt * 16);
+                    state.energy = Math.max(0, state.energy - dt * RACE_ENGINE_ENERGY.boostDrain);
                     state.boostEnergySpent += beforeBoostEnergy - state.energy;
                     if(h4PowerActive) state.h4Power.lastBoostAt=state.raceTime;
                 } else if(!h4PowerActive) {
-                    state.energy = Math.min(100, state.energy + dt * 10);
+                    state.energy = Math.min(100, state.energy + dt * RACE_ENGINE_ENERGY.normalRegen);
                 }
                 if(h4PowerActive)
                     h4PowerTick(dt,boosting&&!braking&&!itemTurbo,braking,itemTurbo);

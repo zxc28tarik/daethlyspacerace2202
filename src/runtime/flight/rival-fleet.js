@@ -31,9 +31,7 @@
                 const startLaneX = Math.cos(angle) * rad;
                 const startLaneY = Math.sin(angle) * rad;
 
-                mesh.position.copy(startFrame.center)
-                    .addScaledVector(startFrame.right, startLaneX)
-                    .addScaledVector(startFrame.up, startLaneY);
+                courseFramePosition(startFrame,startLaneX,startLaneY,mesh.position);
 
                 // Başlangıç noktasından makul ölçüde farklı ve koridor sınırları içinde hedef koordinat belirle
                 const targetAngle = angle + (0.65 + Math.random() * 1.1) * (i % 2 === 0 ? 1 : -1);

@@ -151,11 +151,11 @@
             const t=THREE.MathUtils.clamp(
                 (d-a.routeProgress)/Math.max(1,b.routeProgress-a.routeProgress),0,1
             );
-            const smooth=t; // stay inside the physically validated segment
+            // Linear interpolation stays inside the physically validated segment.
             return {
                 ...basePlan,
-                x:THREE.MathUtils.lerp(a.laneX,b.laneX,smooth),
-                y:THREE.MathUtils.lerp(a.laneY,b.laneY,smooth),
+                x:THREE.MathUtils.lerp(a.laneX,b.laneX,t),
+                y:THREE.MathUtils.lerp(a.laneY,b.laneY,t),
                 multiPassage:true,
                 complexId:complex.id,
                 passageId:passage.id,
