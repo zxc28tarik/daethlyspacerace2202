@@ -87,12 +87,8 @@
                         showCenterAnnouncement('YÖRÜNGE ÇIKIŞI','↑ İLE YÜKSEL · İRTİFA GEREKLİ');
                     }
                 } else if (nextPlayerProgress >= RACE_ROUTE_NOMINAL_DISTANCE) {
-                    const progressDelta = nextPlayerProgress - prevPlayerProgress;
-                    const fraction = progressDelta > 1e-6
-                        ? THREE.MathUtils.clamp((RACE_ROUTE_NOMINAL_DISTANCE - prevPlayerProgress) / progressDelta, 0, 1)
-                        : 1;
                     state.finished = true;
-                    state.finishTime = Math.max(0, prevRaceTime + fraction * dt);
+                    state.finishTime = interpolatedRaceFinishTime(prevPlayerProgress,nextPlayerProgress,RACE_ROUTE_NOMINAL_DISTANCE,prevRaceTime,dt);
                     state.routeProgress = RACE_ROUTE_NOMINAL_DISTANCE;
                     state.currentSpeed = 0;
                     state.isFiring = false;

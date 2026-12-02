@@ -6,8 +6,7 @@
             const y0=previous.laneX-o.laneX, z0=previous.laneY-o.laneY;
             const dx=current.routeProgress-previous.routeProgress;
             const dy=current.laneX-previous.laneX, dz=current.laneY-previous.laneY;
-            const len2=dx*dx+dy*dy+dz*dz;
-            const t=len2>1e-10?THREE.MathUtils.clamp(-(x0*dx+y0*dy+z0*dz)/len2,0,1):0;
+            const t=closestCourseSegmentFraction(x0,y0,z0,dx,dy,dz);
             const x=x0+dx*t,y=y0+dy*t,z=z0+dz*t;
             return x*x+y*y+z*z <= (o.radius+shipRadius)**2 ? t : null;
         }
@@ -20,8 +19,7 @@
             const y1=nowShip.laneX-rock.laneX;
             const z1=nowShip.laneY-rock.laneY;
             const dx=x1-x0,dy=y1-y0,dz=z1-z0;
-            const lenSq=dx*dx+dy*dy+dz*dz;
-            const t=lenSq>1e-10?THREE.MathUtils.clamp(-(x0*dx+y0*dy+z0*dz)/lenSq,0,1):0;
+            const t=closestCourseSegmentFraction(x0,y0,z0,dx,dy,dz);
             const cx=x0+dx*t,cy=y0+dy*t,cz=z0+dz*t;
             return cx*cx+cy*cy+cz*cz <= (rock.radius+shipRadius)**2;
         }

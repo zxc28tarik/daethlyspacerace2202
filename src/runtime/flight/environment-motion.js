@@ -26,7 +26,7 @@
             updateCourseVisibility(state.routeProgress);
             if(!map2Active())asteroids.forEach(a => {
                 if (!a.active) return;
-                a.prevCourse = {routeProgress:a.routeProgress,laneX:a.laneX,laneY:a.laneY};
+                a.prevCourse = captureCoursePosition(a);
                 if (a.mesh.visible) {
                     a.mesh.rotation.x += a.rotSpeed * dt;
                     a.mesh.rotation.y += a.rotSpeed * dt;

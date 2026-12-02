@@ -11,8 +11,8 @@
             const flightScale=raceFlightScale(),flightDt=dt*flightScale;
             const prevRaceTime = state.raceTime;
             const prevPlayerFrameProgress = state.routeProgress;
-            const prevPlayerCourse = {routeProgress:state.routeProgress,laneX:state.laneX,laneY:state.laneY};
-            const prevRacerCourse = racers.map(r=>({routeProgress:r.routeProgress,laneX:r.laneX,laneY:r.laneY}));
+            const prevPlayerCourse = captureCoursePosition(state);
+            const prevRacerCourse = racers.map(captureCoursePosition);
             state.raceTime += dt;
             if(state.activeMap===MAP_MODES.MAP4)map4UpdatePhase(dt);
             state.itemTurboTimer = Math.max(0, state.itemTurboTimer - dt);

@@ -25,49 +25,7 @@
 
                 const zDiff = r.mesh.position.z - state.pos.z;
 
-                // B — Pilot Profil Parametreleri (Motor kapasitesi eşit, yalnızca karar eşikleri farklı)
-                let lookAheadDist = 1950;
-                let safetyMargin = r.radius + 18;
-                let overtakeDetectDist = 460;
-                let competitorClearance = 34;
-                let boostStartEnergy = 28;
-                let boostStopEnergy = 8;
-                let maxLateralSpeed = 350 * COURSE_WIDTH_SCALE;
-
-                if (r.profile === 'SPEED') {
-                    lookAheadDist = 1860;
-                    safetyMargin = r.radius + 16;
-                    overtakeDetectDist = 500;
-                    competitorClearance = 32;
-                    boostStartEnergy = 16; // Düzlüklerde boost'u erken açar ve uzun sürdürür
-                    boostStopEnergy = 5;
-                    maxLateralSpeed = 370 * COURSE_WIDTH_SCALE;
-                } else if (r.profile === 'CAUTIOUS') {
-                    lookAheadDist = 2320;
-                    safetyMargin = r.radius + 28; // Asteroitlere ve gemilere daha geniş güvenlik boşluğu bırakır
-                    overtakeDetectDist = 540;
-                    competitorClearance = 44;
-                    boostStartEnergy = 42;
-                    boostStopEnergy = 18;
-                    maxLateralSpeed = 330 * COURSE_WIDTH_SCALE;
-                } else if (r.profile === 'AGGRESSIVE') {
-                    lookAheadDist = 1760;
-                    safetyMargin = r.radius + 15;
-                    overtakeDetectDist = 430; // Daha yakın mesafeden sollama fırsatı kollar
-                    competitorClearance = 30;
-                    boostStartEnergy = 20;
-                    boostStopEnergy = 7;
-                    maxLateralSpeed = 385 * COURSE_WIDTH_SCALE;
-                } else {
-                    // BALANCED
-                    lookAheadDist = 2020;
-                    safetyMargin = r.radius + 20;
-                    overtakeDetectDist = 470;
-                    competitorClearance = 36;
-                    boostStartEnergy = 28;
-                    boostStopEnergy = 8;
-                    maxLateralSpeed = 350 * COURSE_WIDTH_SCALE;
-                }
+                let {lookAheadDist, safetyMargin, overtakeDetectDist, competitorClearance, boostStartEnergy, boostStopEnergy, maxLateralSpeed} = getRivalFlightProfile(r);
 
                 // Hız yükseldiğinde aynı saniyelik tepki penceresini koru.
                 // Eski sabit 1.7-2.3km görüş, 5000 km/s boost için çok geç kalabiliyordu.
@@ -629,12 +587,8 @@
                     r.laneY < MAP4_PHASES.orbitAltitude) {
                     r.routeProgress=RACE_ROUTE_NOMINAL_DISTANCE-65;
                 } else if (nextRacerProgress >= RACE_ROUTE_NOMINAL_DISTANCE) {
-                    const progressDelta = nextRacerProgress - prevRacerProgress;
-                    const fraction = progressDelta > 1e-6
-                        ? THREE.MathUtils.clamp((RACE_ROUTE_NOMINAL_DISTANCE - prevRacerProgress) / progressDelta, 0, 1)
-                        : 1;
                     r.finished = true;
-                    r.finishTime = Math.max(0, prevRaceTime + fraction * dt);
+                    r.finishTime = interpolatedRaceFinishTime(prevRacerProgress,nextRacerProgress,RACE_ROUTE_NOMINAL_DISTANCE,prevRaceTime,dt);
                     r.routeProgress = RACE_ROUTE_NOMINAL_DISTANCE;
                     r.currentSpeed = 0;
                     r.isBoosting = false;
