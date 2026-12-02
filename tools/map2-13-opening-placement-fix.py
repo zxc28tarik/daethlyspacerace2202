@@ -1,4 +1,7 @@
 from pathlib import Path
+from legacy_html_guard import require_legacy_checkout
+
+require_legacy_checkout()
 p=Path("index.html")
 s=p.read_text(encoding="utf-8")
 old="            const exactCloneTargets=[7200];"
