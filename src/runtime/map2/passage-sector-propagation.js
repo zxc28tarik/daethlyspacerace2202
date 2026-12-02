@@ -1,7 +1,7 @@
         const map2PropagateArchitecturalSectors=()=>{
-            const golden=window.starbladeMap2GapBlockSystem;
-            const goldenPlay=window.starbladeMap2PlayablePassages;
-            const road=window.starbladeMap2BuildingRoad;
+            const golden=map2CourseData.gapBlockSystem;
+            const goldenPlay=map2CourseData.playablePassages;
+            const road=map2CourseData.buildingRoad;
             if(!golden||!goldenPlay||!road?.groups?.length)return null;
             const all=road.groups.filter(g=>g.open&&map2Segment(g.d).kind==='TECH')
                 .slice().sort((a,b)=>a.d-b.d);
@@ -16,7 +16,7 @@
             const goldenNames=new Set(golden.blocks.flatMap(b=>b.rootNames));
             const assignedNames=new Set(goldenNames);
             const rootByName=map2BuildingRootIndex();
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             const partitions=[];
             for(const g of pending){
                 const last=partitions[partitions.length-1];
@@ -77,7 +77,7 @@
             }
             const allComplexes=[...goldenPlay.complexes,...extraComplexes];
             const primary=[];
-            for(const m of (window.starbladeMap2ThroughRoute?.modules||[])){
+            for(const m of (map2CourseData.throughRoute?.modules||[])){
                 let prev=null;
                 for(let d=m.entrance.distance;d<=m.exit.distance+1;d+=70){
                     const dd=Math.min(d,m.exit.distance),q=map2BuildingPassageAt(dd);
@@ -168,7 +168,7 @@
             const full={goldenGroups:golden.groups,totalEligibleGroups:all.length,
                 coveredGroups:golden.groups+sectors.reduce((n,x)=>n+x.groups,0),
                 sectors,extraBlocks,extraComplexes,adjustments,droppedComplexes};
-            window.starbladeMap2FullGapSystem=full;
+            map2CourseData.fullGapSystem=full;
             return full;
         };
 

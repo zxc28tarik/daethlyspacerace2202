@@ -6,6 +6,23 @@
         map2CourseGroup.add(map2FinishPortal);
         map2CourseGroup.name='MAP2_KEEP_IT_LOW_COURSE';map2CourseGroup.visible=false;scene.add(map2CourseGroup);
         const MAP2_SECTION_LENGTH=2500;
+        // Shared runtime state. Keep existing external QA/diagnostic names as live aliases.
+        const map2CourseData=Object.create(null);
+        for(const [field,externalName] of [
+            ['buildingRoad','starbladeMap2BuildingRoad'],
+            ['throughRoute','starbladeMap2ThroughRoute'],
+            ['buildingColliders','starbladeMap2BuildingColliders'],
+            ['playablePassages','starbladeMap2PlayablePassages'],
+            ['fullGapSystem','starbladeMap2FullGapSystem'],
+            ['gapBlockSystem','starbladeMap2GapBlockSystem']
+        ]){
+            map2CourseData[field]=window[externalName];
+            Object.defineProperty(window,externalName,{
+                configurable:true,enumerable:true,
+                get:()=>map2CourseData[field],
+                set:value=>{map2CourseData[field]=value;}
+            });
+        }
         const map2Obstacles=[],map2Items=[],map2Gates=[],map2Sections=[];
         let map2CourseGpuReady=false;
         let map2CourseWarming=false;

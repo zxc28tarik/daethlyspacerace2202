@@ -1,5 +1,5 @@
         const map2RetireLegacyRoadVisuals=()=>{
-            const modules=window.starbladeMap2ThroughRoute.modules;
+            const modules=map2CourseData.throughRoute.modules;
             const chains=window.starbladeMap2LongBuildingChains.chains||[];
             const covered=d=>modules.some(m=>d>=m.entrance.distance-240&&d<=m.exit.distance+240)||
                 chains.some(c=>c.span>=10000&&d>=c.from&&d<=c.to);

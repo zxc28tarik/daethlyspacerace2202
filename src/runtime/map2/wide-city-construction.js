@@ -33,8 +33,8 @@
             // A new frontage collider is moved outward or omitted if it touches
             // any authored route segment.
             const allComplexes=[
-                ...(window.starbladeMap2PlayablePassages?.complexes||[]),
-                ...(window.starbladeMap2FullGapSystem?.extraComplexes||[])
+                ...(map2CourseData.playablePassages?.complexes||[]),
+                ...(map2CourseData.fullGapSystem?.extraComplexes||[])
             ];
             const obstacleHitsAuthoredRoute=(o)=>{
                 const from=Math.max(0,o.routeProgress-o.halfDepth-90);
@@ -173,7 +173,7 @@
             // Physics is coarser than the visual instancing for FPS. Each long box
             // corresponds to several overlapping real Map4 towers, producing a
             // continuous physical frontage while keeping collision checks bounded.
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             for(const seg of techSegments){
                 const from=seg.from*MAP2_DISTANCE,to=seg.to*MAP2_DISTANCE;
                 let block=0;
@@ -209,7 +209,7 @@
                     }
                 }
             }
-            window.starbladeMap2BuildingColliders=physical;
+            map2CourseData.buildingColliders=physical;
 
             for(const {section,part,matrices} of batches.values()){
                 const geometry=map2StaticBatchGeometry(part.geometry,matrices);

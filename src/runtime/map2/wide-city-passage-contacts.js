@@ -1,10 +1,10 @@
         const map2ReconcileWideUrbanPassages=()=>{
             const sys=window.starbladeMap2WideUrbanCourse;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys||!physical.length)return null;
             const complexes=[
-                ...(window.starbladeMap2PlayablePassages?.complexes||[]),
-                ...(window.starbladeMap2FullGapSystem?.extraComplexes||[])
+                ...(map2CourseData.playablePassages?.complexes||[]),
+                ...(map2CourseData.fullGapSystem?.extraComplexes||[])
             ];
             const touchesFinalRoute=(o)=>{
                 const from=Math.max(0,o.routeProgress-o.halfDepth-90);
@@ -73,13 +73,13 @@
         const map2SealWideUrbanEscapePaths=()=>{
             const sys=window.starbladeMap2WideUrbanCourse;
             const world=window.starbladeMap2WorldCity;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys||!world)return null;
 
             const shipRadius=BOUNDARY_RULES.playerWingHalfSpan+6;
             const complexes=[
-                ...(window.starbladeMap2PlayablePassages?.complexes||[]),
-                ...(window.starbladeMap2FullGapSystem?.extraComplexes||[])
+                ...(map2CourseData.playablePassages?.complexes||[]),
+                ...(map2CourseData.fullGapSystem?.extraComplexes||[])
             ];
             const touchesFinalRoute=(o,radius=shipRadius)=>{
                 const from=Math.max(0,o.routeProgress-o.halfDepth-110);

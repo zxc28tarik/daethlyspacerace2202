@@ -1,6 +1,6 @@
         const map2BuildPlayableGapComplexes=(override=null)=>{
-            const sys=override||window.starbladeMap2GapBlockSystem;
-            const physical=window.starbladeMap2BuildingColliders||[];
+            const sys=override||map2CourseData.gapBlockSystem;
+            const physical=map2CourseData.buildingColliders||[];
             if(!sys?.blocks?.length)return null;
 
             const roleForStyle=style=>({
@@ -151,7 +151,7 @@
                 sectorFrom:sys.from,sectorTo:sys.to
             };
             if(override)return summary;
-            window.starbladeMap2PlayablePassages=summary;
+            map2CourseData.playablePassages=summary;
             Object.assign(map2VisualStageStats,{
                 buildingRoleBlocks:sys.blocks.length,
                 playableGapComplexes:summary.playableComplexes,

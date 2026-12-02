@@ -1,7 +1,7 @@
         const map2ShapeDecisionSightlines=()=>{
-            const play=window.starbladeMap2PlayablePassages;
-            const physical=window.starbladeMap2BuildingColliders||[];
-            const gap=window.starbladeMap2GapBlockSystem;
+            const play=map2CourseData.playablePassages;
+            const physical=map2CourseData.buildingColliders||[];
+            const gap=map2CourseData.gapBlockSystem;
             if(!play?.complexes?.length||!gap?.blocks?.length||!physical.length)return null;
 
             const roots=map2ExactBuildingRoots();
@@ -29,7 +29,7 @@
             // alternate branches. Match the independent MAP2-28 audit,
             // including all colliders (not just those tagged active).
             const primarySegments=[];
-            for(const m of (window.starbladeMap2ThroughRoute?.modules||[]).filter(m=>m.chicane)){
+            for(const m of (map2CourseData.throughRoute?.modules||[]).filter(m=>m.chicane)){
                 let prev=null;
                 for(let d=m.entrance.distance;d<=m.exit.distance+1;d+=70){
                     const dd=Math.min(d,m.exit.distance);

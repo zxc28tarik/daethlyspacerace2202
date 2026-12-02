@@ -22,15 +22,15 @@
             }
 
             const live=new Set(map2Obstacles);
-            const buildings=window.starbladeMap2BuildingColliders;
+            const buildings=map2CourseData.buildingColliders;
             for(let i=buildings.length-1;i>=0;i--)
                 if(!live.has(buildings[i]))buildings.splice(i,1);
 
         }
 
         function map2ReplaceDistrictAnchors(from,to,anchors){
-            for(const points of new Set([window.starbladeMap2ThroughRoute.routeAnchors,
-                                         window.starbladeMap2BuildingRoad.knots])){
+            for(const points of new Set([map2CourseData.throughRoute.routeAnchors,
+                                         map2CourseData.buildingRoad.knots])){
                 const first=points.findIndex(p=>p.distance>=from);
                 const after=points.findIndex(p=>p.distance>to);
                 const start=first<0?points.length:first;

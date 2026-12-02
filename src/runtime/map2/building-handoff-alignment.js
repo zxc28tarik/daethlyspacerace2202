@@ -257,7 +257,7 @@
                 .map(r=>({distance:r.d,x:r.x,y:r.y}))
                 .sort((a,b)=>a.distance-b.distance);
 
-            window.starbladeMap2BuildingRoad={
+            map2CourseData.buildingRoad={
                 groups:records,
                 knots,
                 coreKnots,
