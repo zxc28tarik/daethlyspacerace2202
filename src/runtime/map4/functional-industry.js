@@ -152,19 +152,11 @@
                 }
             }
             for(const g of primitives)g.dispose();
-            const geometry=new THREE.BufferGeometry();
-            geometry.name=['MAP4_GFX11C9_WORKING_ROOFTOP',
+            const geometry=createColoredBakedGeometry(pos,normal,color,uv,
+                ['MAP4_GFX11C9_WORKING_ROOFTOP',
                 'MAP4_GFX11C9_TOWER_EXHAUST',
                 'MAP4_GFX11C9_RING_FREE_POWER_PLANT',
-                'MAP4_GFX11C9_OPEN_PIPE_AND_BRIDGE_TRUSS'][type];
-            geometry.setAttribute('position',
-                new THREE.Float32BufferAttribute(pos,3));
-            geometry.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normal,3));
-            geometry.setAttribute('color',
-                new THREE.Float32BufferAttribute(color,3));
-            geometry.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uv,2));
+                'MAP4_GFX11C9_OPEN_PIPE_AND_BRIDGE_TRUSS'][type]);
             geometry.computeBoundingBox();geometry.computeBoundingSphere();
             return geometry;
         }
@@ -309,8 +301,7 @@
             if(!h4Gfx11c9Root)return;
             const active=h4Gfx11c9Stats.lookEnabled &&
                 h4Gfx11c7Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c9Root.visible=active;
             for(const entry of h4Gfx11c9EnergyEntries){
                 if(entry.c9Active!==active||

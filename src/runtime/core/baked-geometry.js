@@ -30,3 +30,15 @@
             return geometry;
         }
 
+
+        // Common attribute layout for authored non-indexed industrial geometry.
+        // Bounds and primitive disposal stay with the caller.
+        function createColoredBakedGeometry(positions,normals,colors,uvs,name){
+            const geometry=new THREE.BufferGeometry();
+            geometry.name=name;
+            geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+            geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+            geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+            geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+            return geometry;
+        }

@@ -123,17 +123,9 @@
                     add(0,-.26+j*.26,.06,-.33,.035,.51,.04,iron);
             }
             sources.forEach(g=>g.dispose());
-            const geo=new THREE.BufferGeometry();
-            geo.name=family===0?'MAP4_GFX11C12_ORIGINAL_SEPARATION_RIDGE':
-                'MAP4_GFX11C12_ORIGINAL_LIFTING_WORKS';
-            geo.setAttribute('position',
-                new THREE.Float32BufferAttribute(xyz,3));
-            geo.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            geo.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geo.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+            const geo=createColoredBakedGeometry(xyz,normals,colors,uvs,
+                family===0?'MAP4_GFX11C12_ORIGINAL_SEPARATION_RIDGE':
+                'MAP4_GFX11C12_ORIGINAL_LIFTING_WORKS');
             geo.computeBoundingSphere();
             return geo;
         }
@@ -235,8 +227,7 @@
         function h4Gfx11c12UpdateQuality(){
             if(!h4Gfx11c12Root)return;
             const active=h4Gfx11c12Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c12Root.visible=active;
             for(const ring of h4Gfx11c12Ornaments){
                 const target=active?ring.faded:

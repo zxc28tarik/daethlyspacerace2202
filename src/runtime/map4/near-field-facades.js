@@ -89,17 +89,9 @@
                 }
             }
             plain.dispose();primitive.dispose();
-            const geo=new THREE.BufferGeometry();
-            geo.name=isTower?'MAP4_GFX11C11_SEVEN_SIDED_INTAKE':
-                'MAP4_GFX11C11_FUNCTIONAL_WALL_BAYS';
-            geo.setAttribute('position',
-                new THREE.Float32BufferAttribute(pos,3));
-            geo.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normal,3));
-            geo.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            geo.setAttribute('uv',
-                new THREE.Float32BufferAttribute(tex,2));
+            const geo=createColoredBakedGeometry(pos,normal,colors,tex,
+                isTower?'MAP4_GFX11C11_SEVEN_SIDED_INTAKE':
+                'MAP4_GFX11C11_FUNCTIONAL_WALL_BAYS');
             geo.computeBoundingSphere();
             return geo;
         }
@@ -200,8 +192,7 @@
         function h4Gfx11c11UpdateQuality(){
             if(!h4Gfx11c11Root)return;
             const active=h4Gfx11c11Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4&&state.map4Phase===3 &&
-                h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
             h4Gfx11c11Root.visible=active;
             for(const item of h4Gfx11c11Entries){
                 const target=active?item.styled:item.original;

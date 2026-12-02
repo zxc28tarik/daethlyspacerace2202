@@ -54,3 +54,10 @@
             return 4;
         }
 
+
+        function map4IndustrialPhaseActive(){
+            return state.activeMap===MAP_MODES.MAP4 && state.map4Phase===3;
+        }
+        function map4IndustrialDetailActive(){
+            return map4IndustrialPhaseActive() && h4Gfx10ProfileName!=='LOW';
+        }

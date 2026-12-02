@@ -122,20 +122,12 @@
                         i%2?blade:dark,0,0,-.15);
             }
             geom.forEach(g=>g.dispose());
-            const result=new THREE.BufferGeometry();
-            result.name=[
+            const result=createColoredBakedGeometry(positions,normals,colors,uvs,
+                [
                 'MAP4_GFX11C10_ORIGINAL_HEAT_RECOVERY_GEOMETRY',
                 'MAP4_GFX11C10_ORIGINAL_TRANSFER_GEOMETRY',
                 'MAP4_GFX11C10_ORIGINAL_RECLAMATION_GEOMETRY'
-            ][family];
-            result.setAttribute('position',
-                new THREE.Float32BufferAttribute(positions,3));
-            result.setAttribute('normal',
-                new THREE.Float32BufferAttribute(normals,3));
-            result.setAttribute('color',
-                new THREE.Float32BufferAttribute(colors,3));
-            result.setAttribute('uv',
-                new THREE.Float32BufferAttribute(uvs,2));
+            ][family]);
             result.computeBoundingBox();result.computeBoundingSphere();
             return result;
         }
@@ -315,8 +307,7 @@
         function h4Gfx11c10UpdateQuality(){
             if(!h4Gfx11c10Root)return;
             h4Gfx11c10Root.visible=h4Gfx11c10Stats.lookEnabled &&
-                state.activeMap===MAP_MODES.MAP4 &&
-                state.map4Phase===3 && h4Gfx10ProfileName!=='LOW';
+                map4IndustrialDetailActive();
         }
 
 
