@@ -196,7 +196,7 @@
                     }
                 }
                 anchors.push({distance:to,x:0,y:0});
-                replaceDistrictAnchors(from,to,anchors);
+                map2ReplaceDistrictAnchors(from,to,anchors);
                 // Extend the outside facade down the approach to each turn.
                 // These longitudinal wings leave sightlines across the inside corner open.
                 for(let i=1;i<gates.length;i++){
@@ -214,8 +214,8 @@
                     sectionAt(at).add(roofGroup);
                 }
                 map2Gates.splice(map2Gates.indexOf(gateAtEntry),Infinity,...gates);
-                for(const g of gates)if(g.openings.length>1)registerDistrictFork(g,'FINAL');
-                buildFinishPortal(floor);
+                for(const g of gates)if(g.openings.length>1)map2RegisterDistrictFork(g,'FINAL');
+                map2BuildFinishPortal(floor,equipmentShell);
             }
 
 
