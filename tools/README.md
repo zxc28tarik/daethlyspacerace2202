@@ -1,0 +1,15 @@
+# Geliştirme araçları
+
+Aktif kaynak akışı: `src/` + `assets/` → `assemble-source.cjs` → `index.html` → `build-gfx01-bundle.cjs` → `dist/`.
+
+| Araç | Sorumluluk |
+|---|---|
+| `assemble-source.cjs` | Sıralı JavaScript, HTML, CSS ve gömülü varlık birleştirme |
+| `dev-server.cjs` | Yerel kaynak önizlemesi; üretilmiş HTML'yi yazmaz |
+| `build-gfx01-bundle.cjs` | Tek dosyalık çevrimdışı paket |
+| `gfx01-assets.cjs`, `gfx01b-*.cjs`, `gfx01-tailwind.css` | Mevcut varlık ve dağıtım üretim zinciri |
+| `map2-*.py` | Tarihsel geliştirme yamaları/inceleme araçları; eski monolitik HTML için |
+
+Tarihsel araçların dosya yolları eski otomasyonlar ve geçmiş kararlar için korunur. Modern kaynak üzerinde eski yamaları doğrudan çalıştırma: `index.html` değişiklikleri kanonik kaynağa aktarılmaz.
+
+Güncel kod araması: `rg -n 'sembol' src/runtime`. Tarihsel araç gerektiğinde açık dosya yoluyla okunabilir. Test ve derleme yalnızca istendiğinde çalıştırılır.
