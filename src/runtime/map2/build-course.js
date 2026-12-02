@@ -89,53 +89,21 @@
             map2GroundArchitecturalRoute(visualKit.map2VisualMats);
 
 
-            // MAP2-35: architectural decision sightlines.
-            // Multi-route choices must read from the architecture itself, not from
-            // floating arrows or a painted road. After the full course exists, toe
-            // the real Map4 shells framing SPLIT_GATE / MULTI_HUB complexes slightly
-            // outward. Every accepted change must preserve ALL validated branches.
-
-            // MAP2-34: controlled architectural chaos
-            // MAP2-32/33: building roles and playable multi-passage complexes
-            // MAP2-30/31: systematic building blocks and real gap classification.
-            // The first long TECH chain is the golden sector. We segment its REAL Map4
-            // architecture into irregular 600–1600-ish metre design blocks, then scan
-            // the actual copied geometry for distinct pilot-sized openings. Systematic
-            // structure protects playability; authored CHAOS blocks deliberately break
-            // cadence/symmetry so the industrial city never becomes a sterile pattern.
+            // MAP2-30/31: classify real building gaps; preserve authored irregularity.
             map2BuildBuildingGapBlockSystem();
 
-            // MAP2-32/33: building roles and playable multi-passage complexes.
-            // MAP2-30 found candidate gaps from real Map4 geometry. This pass turns
-            // those candidates into design roles and rejects any alternative whose
-            // entry->opening->exit tube is not collision-free in the actual copied
-            // architecture. No fake second or third lane is manufactured.
+            // MAP2-32/33: derive only physically flyable alternatives.
             map2BuildPlayableGapComplexes();
 
-            // MAP2-34: controlled architectural chaos.
-            // Chaos means real Map4 complexes stop sitting at neat parallel angles,
-            // NOT that collision/navigation becomes random. We skew complete building
-            // shells around their existing grounded footprint, refresh their derived
-            // physics, and automatically revert any skew that closes the real route.
-            // Defer until map2BuildCourse finishes so all derived physics, supports
-            // and route structures are guaranteed to exist.
+            // Deferred passes must retain this order and run after physical geometry exists.
             queueMicrotask(()=>map2AuthorControlledChaos());
-
-            // MAP2-36/37: architectural ground rhythm and measured route costs.
 
             queueMicrotask(()=>map2ShapeDecisionSightlines());
 
-            // MAP2-39: sector-by-sector architectural propagation.
-
             queueMicrotask(()=>map2RefineGapGroundAndCosts());
-
-            // MAP2-40: full-course architectural rhythm.
 
             queueMicrotask(()=>map2PropagateArchitecturalSectors());
             queueMicrotask(()=>map2FinalizeArchitecturalRhythm());
-
-
-
 
             // MAP2-18: only after all authored gates and original physical solids
             // exist, derive collision directly from the visible Map4 building meshes.
@@ -171,14 +139,7 @@
             // Visual Map4 frontage remains continuous either way.
             queueMicrotask(()=>queueMicrotask(()=>map2ReconcileWideUrbanPassages()));
 
-            // MAP2-44: keep the doubled-width course genuinely architectural.
-            // The near Map4 frontage already defines the usable TECH corridor, but
-            // its aggregate collision boxes used to stop just short of the doubled
-            // soft boundary. A pilot could therefore slip around the OUTSIDE of a
-            // visible building row. Preserve every inner face (so the road never
-            // becomes narrow again) and extend only the outer face beyond the
-            // reachable envelope. Final primary/alternate routes are checked with a
-            // conservative player-sized radius before the shell is sealed.
+            // MAP2-44: preserve inner faces, seal outer bypasses in the deferred pass.
             const districtSolid=createMap2DistrictSolid(architectureSurfaces);
             const districtContext={facilities,equipmentShell,districtSolid,
                 map2VisualMats:visualKit.map2VisualMats,
