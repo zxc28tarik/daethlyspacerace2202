@@ -13,10 +13,13 @@
         const H4_POWER_NAMES=Object.freeze({
             BALANCED:"DENGELİ",ENGINES:"MOTOR",WEAPONS:"SİLAH",SHIELDS:"KALKAN"
         });
-        function h4PowerReset(){
-            state.h4Power={mode:"BALANCED",weapons:100,shields:100,
+        function createH4PowerState(){
+            return {mode:"BALANCED",weapons:100,shields:100,
                 lastDamageAt:-1e9,lastBoostAt:-1e9,
                 driftTimer:0,driftCount:0,modeSwitches:0,shotsDenied:0};
+        }
+        function h4PowerReset(){
+            state.h4Power=createH4PowerState();
         }
         function h4PowerChange(mode){
             if(state.activeMap!==MAP_MODES.MAP4||

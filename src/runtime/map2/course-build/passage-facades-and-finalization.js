@@ -3,12 +3,12 @@
             queueMicrotask(()=>queueMicrotask(()=>queueMicrotask(()=>{
                 map2SealWideUrbanEscapePaths();
                 map2ClearDistrict(firstTechnicalStart,96250);
-                buildTransferDistrict();
-                buildIndustrialWorks();
+                buildTransferDistrict(districtContext);
+                buildIndustrialWorks(districtContext);
                 map2ClearDistrict(MAP2_SPEEDWAY.to,MAP2_DISTANCE);
-                buildFinalCity();
+                buildFinalCity(districtContext);
                 map2BuildPassageFacades(facilities,architectureSurfaces);
-                buildOrbitalTerminals();
+                buildOrbitalTerminals(architectureSurfaces,firstTechnicalStart,roadSurfaceY);
                 map2FinishDistricts(MAP2_SPEEDWAY.to,MAP2_DISTANCE);
                 map2FinishDistricts(firstTechnicalStart,96250);
             })));

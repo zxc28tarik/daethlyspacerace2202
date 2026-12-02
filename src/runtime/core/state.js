@@ -20,7 +20,7 @@
             stage: 1,
             shield: 100,
             energy: 100,
-            h4Power:{mode:"BALANCED",weapons:100,shields:100,lastDamageAt:-1e9,lastBoostAt:-1e9,driftTimer:0,driftCount:0,modeSwitches:0,shotsDenied:0},
+            h4Power:createH4PowerState(),
             combo: 1.0,
             comboTimer: 0,
             rank: 1,
