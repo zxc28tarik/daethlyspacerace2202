@@ -1,0 +1,128 @@
+        /* UIUX-04 — 10-second, map-specific preflight briefing; long rules optional. */
+        #start-screen .ui-quick-briefing{
+            position:relative;overflow:hidden;text-align:left;
+            padding:16px 18px 14px;margin:9px 0 11px;
+            border:1px solid rgba(116,190,208,.38);border-left:3px solid var(--ui-cyan);
+            border-radius:10px;background:
+                linear-gradient(115deg,rgba(29,64,82,.44),rgba(9,25,43,.85));
+            box-shadow:inset 0 1px 0 rgba(215,248,255,.04);}
+        #start-screen .ui-brief-top{
+            display:flex;align-items:center;justify-content:space-between;gap:8px;
+            color:#9ccee1;font:700 10px 'Share Tech Mono',monospace;letter-spacing:.08em;}
+        #ui-quick-mission-type{color:#91b0c1;white-space:nowrap;font-size:10px;}
+        #ui-quick-mission-title{
+            font:900 clamp(17px,2vw,24px)/1.22 'Orbitron',sans-serif;
+            letter-spacing:.015em;color:#f0f9fb;margin:7px 0 5px;}
+        #ui-quick-mission-objective{
+            font:400 12px/1.45 'Share Tech Mono',monospace;
+            color:#c0d5df;margin:0 0 12px;}
+        #start-screen .ui-brief-stat-grid{
+            display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:7px;}
+        #start-screen .ui-brief-stat{
+            display:flex;flex-direction:column;gap:2px;min-width:0;
+            padding:9px 10px;border:1px solid rgba(119,171,192,.20);
+            border-radius:5px;background:rgba(4,15,28,.46);}
+        #start-screen .ui-brief-stat strong{
+            color:#f0e1b9;font:800 clamp(12px,1.3vw,16px)/1.25 'Orbitron',sans-serif;}
+        #start-screen .ui-brief-stat span{
+            color:#9caebe;font:700 9px/1.35 'Share Tech Mono',monospace;
+            letter-spacing:.04em;}
+        #start-screen .ui-quick-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+        #start-screen .ui-quick-controls span{
+            background:rgba(77,140,153,.12);border:1px solid rgba(104,174,198,.31);
+            padding:5px 8px;border-radius:4px;color:#bfe2ed;
+            font:700 10px/1.35 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] #start-screen .ui-quick-briefing{
+            border-left-color:#dfb77b;border-color:rgba(215,174,104,.38);}
+        body[data-ui-mode="map4"] #start-screen .ui-brief-stat strong{color:#efce9d;}
+        #start-screen .ui-guide-detail{display:block;margin:0 0 7px;min-width:0;}
+        #start-screen .ui-guide-detail.hidden{display:none!important;}
+        #start-screen .ui-guide-detail>summary{list-style:none;cursor:pointer;}
+        #start-screen .ui-guide-detail>summary::-webkit-details-marker{display:none;}
+        #start-screen .ui-guide-summary{
+            display:flex;align-items:center;justify-content:space-between;gap:10px;
+            padding:10px 13px;color:#accbd9;background:rgba(4,19,34,.67);
+            font:700 11px/1.4 'Share Tech Mono',monospace;
+            border:1px solid rgba(138,188,202,.23);border-radius:6px;}
+        #start-screen .ui-guide-summary:hover{border-color:rgba(125,191,210,.62);
+            background:rgba(20,47,65,.70);}
+        #start-screen .ui-guide-summary:focus-visible{
+            outline:2px solid #e8c078;outline-offset:3px;}
+        #start-screen .ui-guide-chevron{display:inline-flex;align-items:center;
+            justify-content:center;flex:0 0 20px;width:20px;height:20px;
+            border:1px solid rgba(142,195,208,.33);border-radius:4px;
+            color:#a9d7e4;font-size:17px;line-height:1;}
+        #start-screen .ui-guide-detail[open] .ui-guide-chevron{font-size:0;}
+        #start-screen .ui-guide-detail[open] .ui-guide-chevron::after{content:'−';font-size:17px;}
+        #start-screen .ui-guide-detail>.ui-instruction-grid{
+            display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+            margin:10px 0 15px!important;}
+        /* Keep briefing and launch readable on 720p; full rules scroll only if expanded. */
+        #start-screen .ui-launch-row{
+            position:sticky;bottom:-1px;z-index:2;
+            margin-top:8px;padding:12px 3px 3px;
+            background:linear-gradient(to bottom,rgba(7,19,34,.88),rgba(7,19,34,.99));
+            border-top:1px solid rgba(140,189,207,.26);}
+        #ui-help-map-context{
+            padding:7px 10px;margin:0 0 12px;
+            border-left:2px solid #d8ae74;background:rgba(80,56,35,.15);
+            color:#e2cead;font:700 11px/1.48 'Share Tech Mono',monospace;}
+        .ui-first-flight{
+            box-sizing:border-box;position:fixed;z-index:46;
+            left:clamp(10px,1.6vw,25px);top:clamp(230px,34vh,350px);
+            width:min(276px,29vw);pointer-events:auto;
+            padding:11px 12px;border-radius:9px;
+            border:1px solid rgba(137,198,214,.46);
+            border-left:3px solid #74c7d9;background:rgba(7,22,38,.92);
+            box-shadow:0 9px 30px rgba(0,0,0,.30);
+            color:#d7e9f0;font-family:'Share Tech Mono',monospace;}
+        .ui-first-flight.hidden{display:none!important;}
+        body[data-ui-mode="map4"] .ui-first-flight{border-left-color:#d7aa71;}
+        .ui-first-flight-head{display:flex;align-items:center;
+            justify-content:space-between;gap:8px;margin:0 0 6px;
+            color:#8fc3d2;font:700 10px 'Share Tech Mono',monospace;
+            letter-spacing:.07em;}
+        .ui-first-flight-head button{
+            display:flex;justify-content:center;align-items:center;
+            border:1px solid rgba(146,188,205,.3);
+            border-radius:5px;min-width:25px;min-height:25px;padding:0;
+            color:#c0d6de;background:rgba(16,38,54,.75);font-size:18px;cursor:pointer;}
+        .ui-first-flight-head button:hover{color:#fff;border-color:#e6c38a;}
+        .ui-first-flight-head button:focus-visible{outline:2px solid #e6c38a;outline-offset:2px;}
+        #ui-first-flight-title{display:block;font:800 12px/1.35 'Orbitron',sans-serif;
+            color:#edf7fa;margin-bottom:6px;}
+        #ui-first-flight-text{font:400 12px/1.5 'Share Tech Mono',monospace;
+            color:#b9d0dc;margin:0 0 9px;}
+        .ui-first-flight-foot{display:flex;align-items:center;
+            justify-content:space-between;gap:8px;}
+        #ui-first-flight-hint{font:700 9px 'Share Tech Mono',monospace;
+            color:#91b1c3;white-space:nowrap;}
+        .ui-first-flight-track{height:4px;flex:1;min-width:30px;max-width:80px;
+            border-radius:3px;overflow:hidden;background:rgba(80,115,140,.5);}
+        #ui-first-flight-progress{display:block;height:100%;width:0%;
+            background:#85d2d8;transition:width .2s linear;}
+        @media(max-width:760px){
+            #start-screen .ui-brief-stat-grid{gap:5px;}
+            #start-screen .ui-quick-briefing{padding:11px;margin:8px 0 8px;}
+            #start-screen .ui-brief-stat{padding:7px 8px;}
+            #start-screen .ui-guide-detail>.ui-instruction-grid{grid-template-columns:1fr;}
+            .ui-first-flight{top:42vh;width:min(222px,47vw);padding:8px 9px;}
+            #ui-first-flight-title{font-size:11px;}
+            #ui-first-flight-text{font-size:10px;line-height:1.36;}
+            #ui-first-flight-hint{font-size:8px;}
+        }
+        @media(max-width:480px){
+            #start-screen .ui-quick-briefing{margin:7px 0;padding:10px;}
+            #ui-quick-mission-title{font-size:17px;}
+            #ui-quick-mission-objective{font-size:11px;}
+            #start-screen .ui-brief-top{font-size:9px;}
+            #start-screen .ui-brief-stat strong{font-size:11px;letter-spacing:0;}
+            #start-screen .ui-brief-stat span{font-size:9px;}
+            #start-screen .ui-quick-controls span{font-size:9px;}
+            .ui-first-flight{top:47vh;left:8px;width:min(190px,51vw);}
+        }
+        @media(prefers-reduced-motion:reduce){
+            .ui-first-flight-track span,.ui-guide-detail,.ui-guide-chevron{transition:none!important;}
+        }
+

@@ -1,0 +1,203 @@
+        /* UIUX-03: one authoritative Map4 mission HUD, four phase-specific priorities.
+           All original game telemetry and collision/mission rules remain untouched. */
+        body[data-ui-mode="map4"] #planetary-zone-hud{
+            box-sizing:border-box;position:fixed;top:11px;left:50%;
+            transform:translateX(-50%);width:min(360px,33vw)!important;
+            max-width:360px!important;padding:10px 12px!important;text-align:left;
+            border:1px solid rgba(146,197,207,.43)!important;
+            border-top:2px solid var(--ui-cyan)!important;border-radius:9px!important;
+            background:linear-gradient(145deg,rgba(6,22,39,.91),rgba(10,26,42,.84))!important;
+            box-shadow:0 9px 27px rgba(0,0,0,.20)!important;
+            font-family:'Share Tech Mono',monospace;
+            --ui4-phase-accent:#72c9dd;
+        }
+        body[data-ui-mode="map4"][data-ui-phase="2"] #planetary-zone-hud{--ui4-phase-accent:#e4ab5d;border-top-color:var(--ui4-phase-accent)!important;}
+        body[data-ui-mode="map4"][data-ui-phase="3"] #planetary-zone-hud{--ui4-phase-accent:#a8d2b0;border-top-color:var(--ui4-phase-accent)!important;}
+        body[data-ui-mode="map4"][data-ui-phase="4"] #planetary-zone-hud{--ui4-phase-accent:#ada1e8;border-top-color:var(--ui4-phase-accent)!important;}
+        .ui-map4-mission-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+            color:#8faebe;font:700 10px 'Share Tech Mono',monospace;letter-spacing:.08em;}
+        #ui-map4-phase-label{color:#bddce5;font-variant-numeric:tabular-nums;white-space:nowrap;}
+        .ui-map4-phase-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:3px;margin:8px 0 10px;}
+        .ui-map4-phase-chip{
+            display:flex;align-items:center;justify-content:center;gap:4px;
+            min-width:0;white-space:nowrap;padding:5px 2px;border-radius:3px;
+            border:1px solid rgba(128,172,190,.16);
+            background:rgba(5,16,30,.54);color:#627e91;
+            font:700 10px 'Share Tech Mono',monospace;
+            font-variant-numeric:tabular-nums;}
+        .ui-map4-phase-chip em{font-style:normal;font-weight:400;font-size:9px;letter-spacing:0;}
+        .ui-map4-phase-chip[data-ui-complete="true"]{
+            color:#94d1bd;border-color:rgba(121,201,167,.28);background:rgba(63,114,96,.13);}
+        .ui-map4-phase-chip[aria-current="step"]{
+            color:#f4fafe;background:rgba(107,159,171,.17);
+            border-color:var(--ui4-phase-accent);box-shadow:inset 0 2px 0 var(--ui4-phase-accent);}
+        .ui-map4-mission-core{display:flex;align-items:end;justify-content:space-between;
+            gap:10px;margin:0 0 8px;}
+        .ui-map4-mission-value{display:flex;flex-direction:column;gap:3px;min-width:0;}
+        #ui-map4-goal-label{color:#a8c0cc;font:700 10px 'Share Tech Mono',monospace;letter-spacing:.07em;}
+        #ui-map4-goal-value{color:#f0f8fa;white-space:nowrap;
+            font:900 clamp(17px,1.6vw,22px)/1.15 'Orbitron',sans-serif;
+            font-variant-numeric:tabular-nums;}
+        .ui-map4-goal-context{min-width:0;max-width:130px;text-align:right;
+            color:var(--ui4-phase-accent);font:700 10px/1.3 'Share Tech Mono',monospace;}
+        .ui-map4-progress-rail{height:5px;border-radius:3px;overflow:hidden;
+            background:rgba(57,83,107,.58);border:1px solid rgba(145,183,201,.13);}
+        #ui-map4-progress-fill{height:100%;width:0%;
+            background:var(--ui4-phase-accent);box-shadow:0 0 10px rgba(125,211,226,.23);
+            transition:width .2s linear;}
+        .ui-map4-phase-directive{font:700 10px/1.42 'Share Tech Mono',monospace;
+            color:#c4d8df;margin-top:7px;letter-spacing:.01em;}
+        .ui-map4-urgent{border:1px solid rgba(229,155,97,.48);border-radius:4px;
+            background:rgba(106,40,37,.30);color:#ffd5a6;
+            font:700 10px/1.3 'Share Tech Mono',monospace;padding:5px 7px;margin-top:7px;}
+        .ui-map4-urgent.hidden{display:none!important;}
+        body[data-ui-mode="map4"] #planetary-zone-hud .ui-map4-zone-heading{display:none!important;}
+        body[data-ui-mode="map4"] #planetary-zone-hud #planetary-destination{display:none!important;}
+        body[data-ui-mode="map4"] #planetary-zone-hud #planetary-zone-name{
+            font:700 10px 'Share Tech Mono',monospace;color:#a7b9c6;margin-top:8px!important;}
+        body[data-ui-mode="map4"] #planetary-zone-hud #planetary-landmark-name{
+            font-size:10px!important;line-height:1.28!important;color:#c3a878;margin-top:4px!important;}
+        body[data-ui-mode="map4"][data-ui-phase="2"] #planetary-landmark-name,
+        body[data-ui-mode="map4"][data-ui-phase="4"] #planetary-landmark-name,
+        body[data-ui-mode="map4"][data-ui-phase="2"] #planetary-route-name,
+        body[data-ui-mode="map4"][data-ui-phase="4"] #planetary-route-name{display:none!important;}
+        body[data-ui-mode="map4"] #planetary-zone-hud #planetary-route-name{
+            font-size:10px!important;line-height:1.3!important;color:#a6d7d4;margin-top:4px!important;}
+        body[data-ui-mode="map4"] #planetary-airspace-status[data-ui-safe="true"]{
+            display:none!important;}
+        body[data-ui-mode="map4"] #planetary-airspace-status:not([data-ui-safe="true"]){
+            display:block;color:#ffd2a1!important;border-top:1px solid rgba(220,166,105,.24);
+            padding-top:6px;margin-top:5px!important;font-size:10px!important;}
+        /* Clean, coherent existing Map4 flight and combat telemetry. */
+        body[data-ui-mode="map4"] #ui-flight-metrics-panel{
+            box-sizing:border-box;max-width:410px!important;
+            width:min(410px,33vw)!important;min-width:0;
+            padding:10px 11px!important;background:rgba(6,18,32,.85)!important;
+            border-left:2px solid rgba(111,192,214,.66)!important;
+            font:400 11px 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] .ui-mode-caption{
+            display:block;padding-bottom:5px;border-bottom:1px solid rgba(127,170,192,.23);
+            color:#9dd8df;font:700 10px 'Share Tech Mono',monospace;letter-spacing:.065em;}
+        body[data-ui-mode="map4"] .ui-mode-divider{color:#788c9d;font-weight:400;}
+        body[data-ui-mode="map4"] .ui-race-kpis{
+            display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 6px;}
+        body[data-ui-mode="map4"] .ui-race-kpi{min-width:0;display:flex;flex-direction:column;gap:3px;}
+        body[data-ui-mode="map4"] .ui-race-kpi small{font:400 9px 'Share Tech Mono',monospace;color:#91b4c4;}
+        body[data-ui-mode="map4"] .ui-race-kpi strong{font:700 12px 'Share Tech Mono',monospace;
+            font-variant-numeric:tabular-nums;white-space:nowrap;}
+        body[data-ui-mode="map4"] #ui-flight-facts{
+            display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;line-height:1.32;}
+        body[data-ui-mode="map4"] #ui-flight-facts>span{margin:0;font-size:10px;}
+        body[data-ui-mode="map4"] .ui-speed-fact strong{font-size:15px;line-height:1.1;}
+        body[data-ui-mode="map4"] .ui-fact-label{font-size:9px;color:#97b5c4;}
+        body[data-ui-mode="map4"] #ui-flight-facts small{font-size:9px;color:#7c9eaf;}
+        body[data-ui-mode="map4"] #race-hud-details{
+            display:flex;flex-wrap:wrap;gap:4px 8px;font:400 10px 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] #race-hud-details>span{margin:0!important;}
+        body[data-ui-mode="map4"] #ui-combo-panel{display:none!important;}
+        body[data-ui-mode="map4"] #rival-speed-text,
+        body[data-ui-mode="map4"] .ui-rival-fact{display:none!important;}
+        body[data-ui-mode="map4"] #planetary-zone-hud{
+            pointer-events:none;
+        }
+        body[data-ui-mode="map4"] #hunter-competition-hud{
+            box-sizing:border-box;position:fixed;top:87px!important;right:14px!important;
+            left:auto!important;transform:none!important;
+            width:min(340px,29vw)!important;max-width:340px!important;
+            padding:10px 11px!important;text-align:left;
+            background:rgba(7,20,35,.88)!important;border:1px solid rgba(197,166,115,.42)!important;
+            border-radius:8px!important;}
+        body[data-ui-mode="map4"] .ui-map4-competition-metrics{
+            display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+            padding:6px 0;margin:5px 0 3px;border-top:1px solid rgba(139,173,190,.21);
+            border-bottom:1px solid rgba(139,173,190,.14);color:#a6c5d2;
+            font:700 10px 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] .ui-map4-competition-metrics strong{
+            color:#f3d49b;font:900 16px 'Orbitron',sans-serif;font-variant-numeric:tabular-nums;}
+        body[data-ui-mode="map4"] #ui-map4-competition-phase-text{
+            grid-column:span 2;color:#8fb4c2;font-weight:400;font-size:10px;}
+        body[data-ui-mode="map4"] #hunter-time-limit{
+            font-size:10px;line-height:1.35;color:#e6c9a0;}
+        body[data-ui-mode="map4"] #hunter-competition-scores{
+            font:400 10px/1.3 'Share Tech Mono',monospace;word-break:normal;}
+        body[data-ui-mode="map4"]:not([data-ui-phase="2"]) #hunter-competition-scores{
+            display:none!important;}
+        body[data-ui-mode="map4"][data-ui-phase="2"] #hunter-competition-hud{
+            border-color:rgba(224,171,93,.72)!important;background:rgba(15,23,35,.93)!important;}
+        body[data-ui-mode="map4"][data-ui-phase="2"] #ui-map4-competition-phase-text{
+            color:#f2c986;}
+        body[data-ui-mode="map4"][data-ui-phase="2"] .ui-race-kpi--distance{
+            display:none!important;}
+        body[data-ui-mode="map4"][data-ui-phase="2"] .ui-race-kpis{
+            grid-template-columns:repeat(2,minmax(0,1fr));}
+        body[data-ui-mode="map4"][data-ui-phase="2"] #ui-flight-facts .ui-camera-fact{
+            display:none!important;}
+        body[data-ui-mode="map4"][data-ui-phase="4"] #ui-flight-facts .ui-camera-fact{
+            display:none!important;}
+        body[data-ui-mode="map4"] #ui-score-panel{
+            text-align:left;font:700 11px 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] #ui-score-panel #score-text{
+            font-size:16px;}
+        body[data-ui-mode="map4"] #ui-score-panel #laser-status{
+            display:block;font:700 11px/1.42 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] #ui-score-panel #laser-target-status{
+            font:400 10px/1.3 'Share Tech Mono',monospace;}
+        body[data-ui-mode="map4"] #ui-static-control-hint{display:none!important;}
+        @media(max-width:1100px){
+            body[data-ui-mode="map4"] #planetary-zone-hud{
+                width:min(335px,34vw)!important;max-width:335px!important;}
+            body[data-ui-mode="map4"] #ui-flight-metrics-panel{width:35vw!important;
+                max-width:35vw!important;padding:8px!important;}
+            body[data-ui-mode="map4"] #hunter-competition-hud{width:32vw!important;
+                max-width:32vw!important;padding:8px!important;}
+            body[data-ui-mode="map4"] .ui-race-kpi strong{font-size:11px;}
+            body[data-ui-mode="map4"] #ui-map4-goal-value{font-size:17px;}
+        }
+        @media(max-width:760px){
+            body[data-ui-mode="map4"] #planetary-zone-hud{
+                top:7px!important;width:min(545px,calc(100vw - 16px))!important;
+                max-width:calc(100vw - 16px)!important;padding:7px!important;}
+            body[data-ui-mode="map4"] .ui-map4-phase-chip{gap:2px;padding:4px 1px;font-size:9px;}
+            body[data-ui-mode="map4"] .ui-map4-phase-chip em{display:none;}
+            body[data-ui-mode="map4"] #ui-map4-goal-value{font-size:15px;}
+            body[data-ui-mode="map4"] .ui-map4-mission-core{align-items:flex-start;flex-wrap:wrap;gap:4px;}
+            body[data-ui-mode="map4"] .ui-map4-goal-context{font-size:9px;text-align:left;max-width:none;}
+            body[data-ui-mode="map4"] #planetary-landmark-name{display:none!important;}
+            body[data-ui-mode="map4"] #ui-flight-metrics-panel{
+                position:fixed;top:202px;left:7px;
+                width:43vw!important;max-width:43vw!important;padding:6px!important;font-size:10px;}
+            body[data-ui-mode="map4"] .ui-race-kpis{gap:2px;}
+            body[data-ui-mode="map4"] .ui-race-kpi small{font-size:8px;}
+            body[data-ui-mode="map4"] .ui-race-kpi strong{font-size:10px;}
+            body[data-ui-mode="map4"] #hunter-competition-hud{
+                top:202px!important;right:7px!important;
+                width:42vw!important;max-width:42vw!important;padding:7px!important;}
+            body[data-ui-mode="map4"] #hunter-competition-scores{
+                font-size:9px!important;max-height:60px;overflow:hidden;}
+        }
+        @media(max-width:480px){
+            body[data-ui-mode="map4"] #planetary-zone-hud{
+                left:auto!important;right:6px!important;top:7px!important;transform:none!important;
+                width:calc(100vw - 15px)!important;max-width:none!important;
+                padding:7px!important;}
+            body[data-ui-mode="map4"] .ui-map4-phase-chip em{display:inline;font-size:8px;}
+            body[data-ui-mode="map4"] #ui-map4-goal-value{font-size:17px;}
+            body[data-ui-mode="map4"] #planetary-route-name,
+            body[data-ui-mode="map4"] #planetary-zone-name{display:none!important;}
+            body[data-ui-mode="map4"] #ui-flight-metrics-panel{
+                position:fixed;top:174px;left:7px;
+                width:46vw!important;max-width:46vw!important;}
+            body[data-ui-mode="map4"] #hunter-competition-hud{
+                position:fixed;top:174px!important;right:7px!important;
+                width:46vw!important;max-width:46vw!important;}
+            body[data-ui-mode="map4"] #ui-flight-facts{font-size:9px!important;line-height:1.25;}
+            body[data-ui-mode="map4"] #race-hud-details{font-size:9px!important;}
+            body[data-ui-mode="map4"] #planetary-airspace-status{display:none!important;}
+            body[data-ui-mode="map4"] .ui-map4-competition-metrics strong{font-size:12px;}
+            body[data-ui-mode="map4"] #hunter-competition-hud>.font-bold{font-size:10px!important;letter-spacing:0;}
+            body[data-ui-mode="map4"] #hunter-time-limit{font-size:9px;}
+            body[data-ui-mode="map4"] #hunter-competition-scores{font-size:8px!important;max-height:45px;}
+            body[data-ui-mode="map4"] .map4-bottom-panel{padding:6px!important;}
+        }
+

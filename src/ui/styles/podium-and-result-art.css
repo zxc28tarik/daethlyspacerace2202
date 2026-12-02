@@ -1,0 +1,220 @@
+        /* UIUX14 — Racing results: genuine top-three craft, quiet podium and slow standings descent. */
+        #gameover-screen .ui-race-podium{margin:5px 0 11px;padding:0 2px;color:#dce7e2;}
+        #gameover-screen .ui-race-podium[hidden]{display:none!important;}
+        #gameover-screen .ui-podium-heading{
+            margin:0 0 4px;text-align:center;color:#b7c8c8;
+            font:700 10px/1.4 'Share Tech Mono',monospace;letter-spacing:.15em;
+        }
+        #gameover-screen .ui-podium-places{
+            display:grid;grid-template-columns:1fr 1.12fr 1fr;
+            align-items:end;gap:clamp(5px,1.4vw,12px);min-width:0;
+        }
+        #gameover-screen .ui-podium-place{
+            min-width:0;display:flex;flex-direction:column;align-items:center;
+            text-align:center;gap:3px;
+            animation:uiPodiumAppear .54s ease-out both;
+        }
+        #gameover-screen .ui-podium-place[data-rank="1"]{animation-delay:.12s;}
+        #gameover-screen .ui-podium-place[data-rank="3"]{animation-delay:.24s;}
+        #gameover-screen .ui-podium-craft{
+            position:relative;width:100%;height:clamp(65px,11vh,104px);
+            display:flex;align-items:center;justify-content:center;
+            background:radial-gradient(ellipse at center,rgba(71,112,135,.16),transparent 72%);
+        }
+        #gameover-screen .ui-podium-craft img{
+            display:block;width:min(100%,245px);height:100%;object-fit:contain;
+            filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));
+        }
+        #gameover-screen .ui-podium-name{
+            display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;
+            white-space:nowrap;font:800 clamp(12px,1.7vw,17px)/1.2 'Orbitron',system-ui,sans-serif;
+            letter-spacing:.015em;color:#e9e6d8;
+        }
+        #gameover-screen .ui-podium-place[data-player="true"] .ui-podium-name{color:#badde4;}
+        #gameover-screen .ui-podium-meta{
+            font:600 10px/1.25 'Share Tech Mono',monospace;color:#a9c1c8;
+            overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;
+        }
+        #gameover-screen .ui-podium-step{
+            display:flex;align-items:center;justify-content:center;
+            width:100%;font:900 21px/1 'Orbitron',system-ui,sans-serif;
+            margin-top:4px;color:#d9e0dc;border-top:3px solid var(--ui-podium-edge,#a6b8c2);
+            background:linear-gradient(180deg,rgba(93,127,141,.24),rgba(17,32,40,.03));
+        }
+        #gameover-screen .ui-podium-place[data-rank="1"]{--ui-podium-edge:#d7bd83;}
+        #gameover-screen .ui-podium-place[data-rank="2"]{--ui-podium-edge:#adc4cb;}
+        #gameover-screen .ui-podium-place[data-rank="3"]{--ui-podium-edge:#ae856d;}
+        #gameover-screen .ui-podium-place[data-rank="1"] .ui-podium-step{height:49px;color:#e1c790;}
+        #gameover-screen .ui-podium-place[data-rank="2"] .ui-podium-step{height:33px;}
+        #gameover-screen .ui-podium-place[data-rank="3"] .ui-podium-step{height:23px;color:#c8a38b;}
+        #gameover-screen .ui-podium-status{
+            font:500 10px/1.3 'Share Tech Mono',monospace;color:#9eb8c0;
+            margin:6px 0 0;text-align:center;letter-spacing:.035em;
+        }
+        #gameover-screen #ui-results-reveal-wrap{
+            display:grid;grid-template-rows:1fr;opacity:1;
+            transition:grid-template-rows 1.65s cubic-bezier(.17,.66,.23,1),
+                opacity .9s ease;
+        }
+        #gameover-screen #ui-results-extra{min-height:0;overflow:hidden;
+            transform:translateY(0);transition:transform 1.65s cubic-bezier(.17,.66,.23,1);
+        }
+        #gameover-screen[data-ui-podium-phase="intro"] #ui-results-reveal-wrap{
+            grid-template-rows:0fr;opacity:0;pointer-events:none;
+        }
+        #gameover-screen[data-ui-podium-phase="intro"] #ui-results-extra{
+            transform:translateY(-75px);
+        }
+        #gameover-screen[data-ui-podium-phase="reveal"] #ui-results-reveal-wrap{
+            grid-template-rows:1fr;opacity:1;pointer-events:auto;
+        }
+        #gameover-screen[data-ui-podium-phase="reveal"] #ui-results-extra{
+            transform:translateY(0);
+        }
+        @keyframes uiPodiumAppear{
+            from{opacity:0;transform:translateY(19px);}
+            to{opacity:1;transform:translateY(0);}
+        }
+        @media(max-width:640px){
+            #gameover-screen .ui-podium-places{gap:5px;}
+            #gameover-screen .ui-podium-craft{height:65px;}
+            #gameover-screen .ui-podium-name{font-size:11px;}
+            #gameover-screen .ui-podium-meta{font-size:9px;}
+            #gameover-screen .ui-podium-step{font-size:17px;}
+            #gameover-screen .ui-podium-place[data-rank="1"] .ui-podium-step{height:37px;}
+            #gameover-screen .ui-podium-place[data-rank="2"] .ui-podium-step{height:26px;}
+            #gameover-screen .ui-podium-place[data-rank="3"] .ui-podium-step{height:20px;}
+        }
+        @media(prefers-reduced-motion:reduce){
+            #gameover-screen .ui-podium-place{animation:none!important;}
+            #gameover-screen #ui-results-reveal-wrap,
+            #gameover-screen #ui-results-extra{transition:none!important;transform:none!important;}
+        }
+
+
+        /* UIUX15 — Real map-specific artwork behind the result lineup.
+           No physical 1/2/3 podium blocks; the real game craft are seen from above. */
+        #gameover-screen.ui-map-result-scene{
+            isolation:isolate;background:#081527!important;overflow:hidden;
+        }
+        #gameover-screen > .ui-result-map-art{
+            position:absolute;inset:0;z-index:0;width:100%;height:100%;
+            display:block;object-fit:cover;object-position:center 48%;
+            filter:saturate(.9) contrast(.98) brightness(.81);
+            pointer-events:none;user-select:none;
+        }
+        #gameover-screen > .ui-result-map-art[hidden]{display:none!important;}
+        #gameover-screen.ui-map-result-scene::before{
+            content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+            background:linear-gradient(180deg,rgba(2,10,22,.28) 0%,
+                rgba(3,12,26,.35) 29%,rgba(4,13,25,.58) 66%,
+                rgba(3,9,19,.88) 100%);
+        }
+        #gameover-screen .ui-results-shell{
+            position:relative;z-index:2;box-sizing:border-box;
+            width:min(1090px,calc(100vw - 28px))!important;
+            max-width:1090px!important;max-height:95dvh;overflow-y:auto;
+            padding:clamp(12px,1.6vw,24px)!important;
+        }
+        #gameover-screen .ui-race-podium{margin:8px 0 14px!important;}
+        #gameover-screen .ui-podium-heading{display:none!important;}
+        #gameover-screen .ui-podium-places{
+            grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);
+            gap:clamp(10px,3.2vw,44px);align-items:center;
+            max-width:1030px;margin:0 auto;
+        }
+        #gameover-screen .ui-podium-place{gap:5px;}
+        #gameover-screen .ui-podium-craft{
+            height:clamp(92px,17vh,164px);background:none;
+        }
+        #gameover-screen .ui-podium-craft img{
+            width:100%;max-width:320px;object-fit:contain;
+            filter:drop-shadow(0 8px 12px rgba(0,0,0,.66));
+        }
+        #gameover-screen .ui-podium-label{
+            width:100%;min-width:0;display:flex;align-items:center;
+            justify-content:center;gap:9px;padding:5px 9px;
+            border-bottom:1px solid var(--ui-podium-edge,#abbfc9);
+            background:linear-gradient(90deg,transparent,rgba(6,19,35,.66),transparent);
+        }
+        #gameover-screen .ui-podium-step,
+        #gameover-screen .ui-podium-place[data-rank] .ui-podium-step{
+            height:auto!important;width:auto;min-width:22px;flex:none;
+            margin:0!important;padding:0;border:0!important;background:none!important;
+            font:850 clamp(18px,2.5vw,28px)/1 'Orbitron',system-ui,sans-serif;
+            color:var(--ui-podium-edge,#cddce2);
+        }
+        #gameover-screen .ui-podium-name{
+            font-size:clamp(10px,1.4vw,16px);width:auto;
+            min-width:0;line-height:1.45;
+        }
+        #gameover-screen .ui-podium-meta{
+            color:#d0dee2;text-shadow:0 2px 8px rgba(0,0,0,.85);
+        }
+        #gameover-screen .ui-podium-status{color:#dee4e5;text-shadow:0 2px 7px #000;}
+        #gameover-screen #race-standings-container{
+            background:rgba(4,15,28,.70)!important;
+        }
+        #gameover-screen #ui-results-extra{
+            border-radius:6px;background:linear-gradient(180deg,
+                rgba(3,13,24,.15),rgba(3,12,22,.45));
+        }
+        @media(max-width:640px){
+            #gameover-screen .ui-results-shell{
+                width:calc(100vw - 16px)!important;max-height:96dvh;
+                padding:12px 7px!important;
+            }
+            #gameover-screen .ui-podium-places{gap:3px;}
+            #gameover-screen .ui-podium-craft{height:clamp(76px,14vh,110px);}
+            #gameover-screen .ui-podium-label{gap:4px;padding:5px 2px;}
+            #gameover-screen .ui-podium-name{font-size:10px;}
+            #gameover-screen .ui-podium-step,
+            #gameover-screen .ui-podium-place[data-rank] .ui-podium-step{
+                font-size:18px;
+            }
+            #gameover-screen .ui-podium-meta{font-size:9px;}
+        }
+
+        /* UIUX14b: offline-safe results table grids; do not rely on Tailwind CDN. */
+        #gameover-screen #race-standings-head,
+        #gameover-screen #race-standings-list>div{
+            display:grid!important;
+            grid-template-columns:repeat(12,minmax(0,1fr))!important;
+            align-items:center;gap:clamp(2px,.55vw,6px);
+            text-align:left;
+        }
+        #gameover-screen #race-standings-head{
+            padding:0 8px 8px;border-bottom:1px solid rgba(155,193,204,.32);
+            margin-bottom:5px;line-height:1.3;
+        }
+        #gameover-screen #race-standings-list>div{
+            padding:7px 8px;min-height:32px;margin:0 0 2px;
+            border:0!important;border-bottom:1px solid rgba(111,151,168,.14)!important;
+            border-radius:0!important;background:rgba(9,25,34,.23);
+        }
+        #gameover-screen #race-standings-list>div[class*="bg-cyan"]{
+            color:#eaf5f6;border-left:2px solid #a8cad1!important;
+            background:rgba(37,92,108,.23)!important;
+        }
+        #gameover-screen #race-standings-list>div>div,
+        #gameover-screen #race-standings-head>div{
+            min-width:0;overflow:hidden;overflow-wrap:anywhere;
+        }
+        #gameover-screen #race-standings-head .col-span-2,
+        #gameover-screen #race-standings-list .col-span-2{grid-column:span 2/span 2;}
+        #gameover-screen #race-standings-head .col-span-3,
+        #gameover-screen #race-standings-list .col-span-3{grid-column:span 3/span 3;}
+        #gameover-screen #race-standings-head .col-span-4,
+        #gameover-screen #race-standings-list .col-span-4{grid-column:span 4/span 4;}
+        #gameover-screen #race-standings-head .col-span-5,
+        #gameover-screen #race-standings-list .col-span-5{grid-column:span 5/span 5;}
+        #gameover-screen #race-standings-head .text-right,
+        #gameover-screen #race-standings-list .text-right{text-align:right;}
+        #gameover-screen #race-standings-list>div>div:nth-child(2){
+            white-space:nowrap;text-overflow:ellipsis;
+        }
+        @media(max-width:640px){
+            #gameover-screen #race-standings-head{font-size:9px!important;}
+            #gameover-screen #race-standings-list{font-size:10px!important;}
+            #gameover-screen #race-standings-list>div{padding:7px 5px;}
+        }

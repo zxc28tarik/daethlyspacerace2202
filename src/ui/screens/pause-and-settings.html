@@ -1,0 +1,64 @@
+    <!-- AI-35: pause safely while reading actual controls; never cover the game-over overlay. -->
+    <div id="flight-help-screen" class="ScreenOverlay hidden">
+        <div class="hud-box ui-screen-shell ui-pause-shell max-w-xl w-full mx-4 p-5 sm:p-7 text-left font-['Share_Tech_Mono']">
+            <div class="ui-pause-intro">
+            <div class="ui-topline"><span>UÇUŞ KONTROLÜ / PAUSE</span><span class="ui-meta-code">SİSTEM BEKLEMEDE</span></div>
+            <h2 class="ui-pause-title text-xl text-emerald-300 font-bold mb-1">DURAKLATILDI</h2>
+            <p class="ui-pause-description text-xs text-cyan-200 mb-4">Uçuş duraklatıldı · görev saati ve fizik beklemede.</p>
+            </div>
+            <div class="ui-pause-left">
+                <nav class="ui-pause-actions" aria-label="Duraklatma menüsü">
+                    <button id="resume-btn" class="cyber-btn ui-resume-btn px-6 py-3 font-bold uppercase"><span aria-hidden="true">▶</span> DEVAM ET</button>
+                    <button type="button" id="ui-pause-restart" class="ui-pause-action"><span aria-hidden="true">↻</span> YENİDEN BAŞLAT</button>
+                    <button type="button" id="ui-pause-open-settings" class="ui-pause-action"><span aria-hidden="true">⚙</span> AYARLAR</button>
+                    <button type="button" id="ui-pause-return" class="ui-pause-action"><span aria-hidden="true">⌂</span> HARİTA SEÇİMİ</button>
+                </nav>
+            <p id="ui-help-map-context" class="ui-help-map-context">HARİTA 1 · MOR KUTULAR LAZERİ AÇAR · SHIFT / W BOOST</p>
+                <details id="ui-pause-controls-guide" class="ui-pause-controls-guide">
+                    <summary>⌨ TÜM KONTROLLERİ GÖSTER</summary>
+            <div class="ui-section-heading"><span>KONTROL REHBERİ</span><small>KLAVYE / FARE</small></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-200 mb-5">
+                <div><strong class="text-cyan-300">FARE</strong> — serbest yönlendirme</div>
+                <div><strong class="text-cyan-300">A / D, ← / →</strong> — sağ / sol</div>
+                <div><strong class="text-cyan-300">↑ / ↓</strong> — yukarı / aşağı</div>
+                <div><strong class="text-cyan-300">SHIFT / W</strong> — boost (enerji harcar)</div>
+                <div><strong class="text-cyan-300">S</strong> — fren</div>
+                <div><strong class="text-cyan-300">F / SOL TIK</strong> — kutu sonrası lazer (3 enerji)</div>
+                <div><strong class="text-cyan-300">Q / E</strong> — barrel roll</div>
+                <div><strong class="text-cyan-300">C</strong> — kamerayı değiştir</div>
+                <div><strong class="text-cyan-300">P / H / ESC</strong> — devam et</div>
+                <div id="h4-power-help" class="hidden sm:col-span-2 text-amber-200"><strong>HARİTA 4:</strong> Şehir arenasında W ileri / S geri, SHIFT boost; 1 dengeli · 2 motor · 3 silah · 4 kalkan. X boost sonrası kısa drift, ALT bakış. Lazer silah kapasitöründen enerji harcar; kalkan sadece kalkan odağında, hasarsız süre sonunda yavaş yenilenir.</div>
+            </div>
+            </details>
+                <p id="ui-map1-pause-note" class="text-xs text-amber-200 mb-4">Harita 1: Mor kutu lazeri 12 saniyeliğine açar. Koridor sınırına sürtünmek kalkan ve hız kaybettirir.</p>
+            </div>
+            <div class="ui-pause-right">
+                <div class="ui-pause-options-header"><strong>⚙ AYARLAR</strong><span>TERCİHLER OTOMATİK KAYDEDİLİR</span></div>
+                <div class="ui-pause-options-tabs" role="group" aria-label="Ayar bölümlerine git">
+                    <button type="button" class="ui-pause-options-tab" data-target="ui-setting-volume" aria-pressed="true">SES</button>
+                    <button type="button" class="ui-pause-options-tab" data-target="ui-setting-graphics" aria-pressed="false">GRAFİK</button>
+                    <button type="button" class="ui-pause-options-tab" data-target="ui-setting-hud-text" aria-pressed="false">ERİŞİLEBİLİRLİK</button>
+                    <button type="button" class="ui-pause-options-tab" data-target="ui-pause-controls-guide" aria-pressed="false">KONTROLLER</button>
+                </div>
+            <details id="ui-settings-panel" class="ui-settings-panel">
+                <summary class="ui-settings-toggle"><span>⚙ SES · GÖRÜNTÜ · OKUNABİLİRLİK</span><span class="ui-settings-toggle-state" aria-hidden="true">AYARLAR</span></summary>
+                <div class="ui-settings-content">
+                    <div class="ui-setting-row"><div class="ui-setting-label"><label for="ui-setting-volume">ANA SES DÜZEYİ</label><small>Motor, lazer, hasar ve efektler</small></div>
+                        <div class="ui-setting-control ui-setting-volume"><input id="ui-setting-volume" type="range" min="0" max="100" step="5" value="100"><output id="ui-setting-volume-output" for="ui-setting-volume">100%</output></div></div>
+                    <div class="ui-setting-row"><div class="ui-setting-label"><label for="ui-setting-graphics">GÖRÜNTÜ KALİTESİ</label><small>Harita 4 · F7 ile aynı profil</small></div>
+                        <div class="ui-setting-control"><select id="ui-setting-graphics"><option value="HIGH">Yüksek</option><option value="BALANCED">Dengeli</option><option value="LOW">Performans</option></select></div></div>
+                    <div class="ui-setting-row"><div class="ui-setting-label"><label for="ui-setting-hud-density">HUD BİLGİ DÜZEYİ</label><small>Sade: temel göstergeler · Detaylı: tüm telemetri</small></div>
+                        <div class="ui-setting-control"><select id="ui-setting-hud-density"><option value="COMPACT">Sade (önerilen)</option><option value="DETAILED">Detaylı</option></select></div></div>
+                    <div class="ui-setting-row"><div class="ui-setting-label"><label for="ui-setting-hud-text">HUD YAZI BOYUTU</label><small>Önemli gösterge metinleri</small></div>
+                        <div class="ui-setting-control"><select id="ui-setting-hud-text"><option value="NORMAL">Normal</option><option value="LARGE">Büyük</option></select></div></div>
+                    <div class="ui-setting-row"><div class="ui-setting-label"><label for="ui-setting-contrast">YÜKSEK KONTRAST</label><small>HUD panel ve yazı ayrımı</small></div>
+                        <div class="ui-setting-control"><input id="ui-setting-contrast" type="checkbox"></div></div>
+                    <div class="ui-setting-row"><div class="ui-setting-label"><label for="ui-setting-reduced-motion">ARAYÜZ HAREKETİNİ AZALT</label><small>Geçiş animasyonları · uçuş fiziği değişmez</small></div>
+                        <div class="ui-setting-control"><input id="ui-setting-reduced-motion" type="checkbox"></div></div>
+                    <div class="ui-settings-actions"><span id="ui-settings-save-status" role="status">Tercihler</span><button id="ui-settings-reset" type="button">VARSAYILANLARA DÖN</button></div>
+                </div>
+            </details>
+            </div>
+        </div>
+    </div>
+

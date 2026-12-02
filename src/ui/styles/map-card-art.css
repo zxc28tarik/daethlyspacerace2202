@@ -1,0 +1,79 @@
+        /* UIUX11 — original retro pulp illustration, embedded for offline play.
+           Only the map selection menu uses this scene, never a gameplay canvas. */
+        #start-screen{
+            --uiux11-retro-art:url("data:image/webp;base64,@@base64:assets/embedded/menu-retro.webp@@");
+            position:absolute!important;
+            isolation:isolate;
+            background:#111e23!important;
+        }
+        #start-screen::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            z-index:0;
+            pointer-events:none;
+            background-image:
+                linear-gradient(180deg,
+                    rgba(5,14,20,.32) 0%,
+                    rgba(7,18,23,.42) 25%,
+                    rgba(8,19,23,.73) 43%,
+                    rgba(10,20,24,.93) 67%,
+                    rgba(10,20,24,.98) 100%),
+                var(--uiux11-retro-art);
+            background-repeat:no-repeat;
+            background-position:center center;
+            background-size:cover;
+        }
+        #start-screen > .ui-start-shell{
+            position:relative;
+            z-index:1;
+            backdrop-filter:none!important;
+            -webkit-backdrop-filter:none!important;
+        }
+        #start-screen .ui-hero-title,
+        #start-screen .ui-map-picker-title{
+            text-shadow:0 2px 16px rgba(0,0,0,.88)!important;
+        }
+        @media(max-width:700px){
+            #start-screen::before{
+                background-position:46% top;
+                background-image:
+                    linear-gradient(180deg,
+                        rgba(5,14,20,.41) 0%,
+                        rgba(6,15,20,.70) 25%,
+                        rgba(8,18,23,.93) 48%,
+                        rgba(10,20,24,.98) 100%),
+                    var(--uiux11-retro-art);
+            }
+        }
+        /* UIUX12: approved Map 1 retro race illustration; Map4 art unchanged. */
+        #start-screen #map-choice-1 .ui-map-scene--race {
+            position:relative;
+            background:#101d30!important;
+            filter:none!important;
+            isolation:isolate;
+        }
+        #start-screen #map-choice-1 .ui-map-retro-race-illustration {
+            display:block;width:100%;height:100%;max-width:100%;
+            object-fit:cover;object-position:center 58%;
+            image-rendering:auto;
+            filter:none!important;
+        }
+        /* A subtle dark gradient improves clarity at the card boundary only. */
+        #start-screen #map-choice-1 .ui-map-scene--race::after {
+            content:"";position:absolute;inset:0;pointer-events:none;
+            background:linear-gradient(180deg,transparent 73%,rgba(4,14,25,.18));
+        }
+        /* UIUX13 — approved retro pulp city battle card, same family as UIUX11/12. */
+        #start-screen #map-choice-4 .ui-map-scene--hunt{
+            position:relative;background:#101d30!important;filter:none!important;isolation:isolate;
+        }
+        #start-screen #map-choice-4 .ui-map-retro-city-illustration{
+            display:block;width:100%;height:100%;max-width:100%;
+            object-fit:cover;object-position:center 58%;image-rendering:auto;filter:none!important;
+        }
+        #start-screen #map-choice-4 .ui-map-scene--hunt::after{
+            content:"";position:absolute;inset:0;pointer-events:none;
+            background:linear-gradient(180deg,transparent 73%,rgba(4,14,25,.18));
+        }
+

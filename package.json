@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "dev": "node tools/dev-server.cjs",
     "assemble": "node tools/assemble-source.cjs",
     "build": "node tools/build-gfx01-bundle.cjs"
   },

@@ -1,0 +1,201 @@
+
+    <canvas id="game-canvas"></canvas>
+    <canvas id="fx-canvas"></canvas>
+    <div id="h4-post-overlay" aria-hidden="true"></div>
+
+    <!-- Ekran Çevresi Enerji Kalkanı Çemberi -->
+    <div id="shield-ring" class="shield-ring-overlay"></div>
+    <div id="boundary-scrape-overlay"></div>
+
+    <!-- Hasar ve EMP Ekran Efektleri -->
+    <div id="damage-flash" class="absolute inset-0 bg-red-600/40 pointer-events-none z-30 opacity-0 transition-opacity duration-100"></div>
+    <div id="emp-flash" class="absolute inset-0 bg-cyan-400/50 pointer-events-none z-30 opacity-0 transition-opacity duration-300"></div>
+
+    <div id="h4-hud-root" class="absolute inset-0 z-40 pointer-events-none flex flex-col justify-between p-4 sm:p-6">
+        <div id="planetary-zone-hud" class="hidden hud-box self-center text-center px-4 py-2 max-w-sm">
+            <div class="ui-map4-mission-head"><span>GÖREV İLERLEMESİ</span><span id="ui-map4-phase-label">AŞAMA 01 / 04</span></div>
+            <div id="ui-map4-phase-track" class="ui-map4-phase-track" role="group" aria-label="Görev ilerleme aşamaları">
+                <span data-ui-stage="1" class="ui-map4-phase-chip" aria-current="step">01 <em>VADİ</em></span>
+                <span data-ui-stage="2" class="ui-map4-phase-chip">02 <em>ARENA</em></span>
+                <span data-ui-stage="3" class="ui-map4-phase-chip">03 <em>SANAYİ</em></span>
+                <span data-ui-stage="4" class="ui-map4-phase-chip">04 <em>YÖRÜNGE</em></span>
+            </div>
+            <div class="ui-map4-mission-core">
+                <div class="ui-map4-mission-value"><small id="ui-map4-goal-label">VADİ ÇIKIŞINA</small><strong id="ui-map4-goal-value">12.500 m</strong></div>
+                <span id="ui-map4-goal-context" class="ui-map4-goal-context">12,5 km · ROTA SEÇ</span>
+            </div>
+            <div class="ui-map4-progress-rail" role="progressbar" aria-label="Mevcut görev aşamasında ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="ui-map4-progress-fill"></div></div>
+            <div id="ui-map4-phase-directive" class="ui-map4-phase-directive">ORTA HAT GÜVENLİ · BATI DAHA HIZLI</div>
+            <div id="ui-map4-urgent" class="ui-map4-urgent hidden" role="status"></div>
+            <div class="text-xs text-amber-200 font-bold ui-map4-zone-heading">GEZEGEN GEÇİŞ OPERASYONU</div>
+            <div id="planetary-zone-name" class="text-sm text-white font-black">KAYALIK VADİLER</div>
+            <div id="planetary-destination" class="text-xs text-cyan-200">HEDEF: ASKERÎ ÜS</div>
+            <div id="planetary-landmark-name" class="text-[10px] text-amber-200 mt-1">BÖLGE TARAMASI</div>
+            <div id="planetary-route-name" class="text-[10px] text-cyan-200 mt-1">ORTA · GÜVENLİ ANA HAT</div>
+            <div id="planetary-airspace-status" class="text-[10px] text-emerald-200 mt-1">
+                GENİŞ UÇUŞ SAHASI · SINIR UZAK
+            </div>
+        </div>
+        
+        <!-- ÜST BÖLÜM: Tehlike Uyarısı, Kamera Modu & Boss Can Barı -->
+        <div class="flex flex-col items-center w-full gap-2">
+            <div id="hunter-competition-hud" class="hidden hud-box w-full max-w-4xl px-3 py-2 text-center font-['Share_Tech_Mono']">
+                <div class="font-bold text-amber-300 text-xs tracking-widest">AVCI GÖREVİ · PUANLAR</div>
+                <div class="ui-map4-competition-metrics">
+                    <span>AVCI PUANI <strong id="ui-map4-hunter-score">0</strong></span>
+                    <span>İMHA <strong id="ui-map4-hunter-kills">0</strong></span>
+                    <span id="ui-map4-competition-phase-text">HEDEF: 300 SN İÇİNDE YÖRÜNGE</span>
+                </div>
+                <div id="hunter-time-limit" class="text-xs text-amber-200 mt-1">KALAN 05:00.00 · NORMAL +1 / ELİT +3</div>
+                <div id="hunter-competition-scores" class="text-cyan-100 text-xs mt-1" aria-live="off"></div>
+            </div>
+            <div id="ui-flight-top-row" class="w-full flex justify-between items-start">
+                <!-- Sol Üst: Uçuş ve Kamera Bilgisi -->
+                <div id="ui-flight-metrics-panel" class="hud-box map4-flight-status px-4 py-2 text-xs sm:text-sm pointer-events-auto">
+                    <div id="ui-race-metrics">
+                        <div class="ui-mode-caption"><span id="race-mode-heading">CORRIDOR RACE</span><span class="ui-mode-divider"> / UÇUŞ VERİLERİ</span></div>
+                        <div class="ui-race-kpis">
+                            <div class="ui-race-kpi ui-race-kpi--rank"><small>SIRALAMA</small><strong id="rank-text" class="text-yellow-300 font-black">POS 1 / 6</strong></div>
+                            <div class="ui-race-kpi ui-race-kpi--distance"><small>MESAFE</small><strong id="distance-text" class="text-emerald-400 font-black">50000m</strong></div>
+                            <div class="ui-race-kpi ui-race-kpi--time"><small>SÜRE</small><strong id="race-time-text" class="text-cyan-200 font-black">00:00.00</strong></div>
+                        </div>
+                    </div>
+                    <div id="ui-flight-facts" class="text-[11px] text-cyan-200/80 font-['Share_Tech_Mono'] mt-0.5">
+                        <span class="ui-speed-fact"><span class="ui-fact-label">HIZ</span><strong id="speed-text" class="text-cyan-300">3000</strong><small>KM/S</small></span>
+                        <span class="ui-rival-fact"><span class="ui-fact-label">RAKİP HIZI</span><span id="rival-speed-text" class="text-yellow-300">—</span><small>KM/S</small></span>
+                        <span class="ui-camera-fact"><span class="ui-fact-label">KAMERA</span><span id="cam-mode-text" class="text-yellow-300">TURRET POV</span><small>(C)</small></span>
+                        <span id="boundary-alert" class="ml-2 text-emerald-300">CORRIDOR SAFE</span>
+                        <span id="bonus-status" class="ml-2 text-emerald-300">ITEM BOXES / OPEN COURSE</span>
+                        <span id="item-status" class="ml-2 text-fuchsia-300">ITEM BOX: READY</span>
+                    </div>
+                    <div id="race-hud-details" class="mt-1 text-[11px] font-['Share_Tech_Mono'] text-slate-200">
+                        <span id="leader-gap-text" class="text-yellow-300">LİDER FARKI: —</span>
+                        <span id="active-bonus-status" class="ml-3 text-cyan-200">BONUS: YOK</span>
+                        <span id="pause-hint" class="ml-3 text-cyan-300/80">P / H: DURAKLAT & KONTROLLER</span>
+                        <span id="h4-quality-hud" class="hidden ml-3 text-emerald-300">GFX: HIGH (F7)</span>
+                    </div>
+                </div>
+
+                <!-- Orta Üst: DANGER Uyarısı -->
+                <div id="danger-banner" class="danger-banner hidden px-8 py-1.5 text-red-100 font-black tracking-[0.25em] text-xs sm:text-base uppercase">
+                    &lt;&lt; DANGER / INCOMING PROJECTILES! &gt;&gt;
+                </div>
+                <div id="race-warning" class="hidden rounded px-4 py-1.5 text-center max-w-lg font-['Share_Tech_Mono']" data-tone="info" aria-live="off">
+                    <div id="race-warning-title" class="text-xs sm:text-sm font-bold tracking-wider text-amber-200">PARKUR UYARISI</div>
+                    <div id="race-warning-detail" class="text-[11px] text-slate-200"></div>
+                </div>
+
+                <!-- Sağ Üst: Kombo & Dalga -->
+                <div id="ui-combo-panel" class="hud-box px-4 py-2 text-right pointer-events-auto">
+                    <div class="text-xs text-cyan-300 tracking-widest">KOMBO</div>
+                    <div id="combo-text" class="text-xl sm:text-2xl font-black text-emerald-400">x1.0</div>
+                </div>
+            </div>
+
+            <!-- Boss Can Barı -->
+            <div id="boss-hud" class="hidden w-full max-w-xl hud-box px-4 py-2 border-red-500/80">
+                <div class="flex justify-between text-xs font-bold text-red-400 tracking-widest mb-1">
+                    <span>COMMAND CRUISER "RED EYE"</span>
+                    <span id="boss-hp-text">100%</span>
+                </div>
+                <div class="w-full h-2.5 bg-red-950/90 border border-red-500/60 p-0.5">
+                    <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-yellow-400 transition-all duration-150" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORTA BÖLÜM: Sektör / Dalga Bildirimi -->
+        <div id="center-msg" class="self-center text-center pointer-events-none transition-all duration-300 opacity-0 transform scale-90">
+            <div id="center-msg-sub" class="text-xs sm:text-sm tracking-[0.35em] text-cyan-300 uppercase mb-1">ALL-RANGE COMBAT ENGAGED</div>
+            <div id="center-msg-title" class="text-3xl sm:text-5xl font-black text-white tracking-widest uppercase" style="text-shadow: 0 0 20px #00f3ff;">STAGE 1: NEBULA FRONT</div>
+        </div>
+
+        <!-- ALT BÖLÜM: Kalkan, Enerji, 360 Radar ve Skor (Görseldeki Tasarım) -->
+        <div id="ui-hud-bottom-row" class="flex items-end justify-between w-full gap-4">
+            <!-- Sol Alt: Shield & Energy -->
+            <div id="ui-resources-panel" class="hud-box map4-bottom-panel px-5 py-3 w-64 sm:w-80 pointer-events-auto">
+                <div class="flex justify-between items-center text-sm sm:text-base font-bold tracking-wider mb-1">
+                    <span class="text-cyan-300">KALKAN: <span id="shield-text" class="text-white">100%</span></span>
+                    <span id="roll-status" class="text-[10px] text-emerald-400 font-['Share_Tech_Mono']">BARREL ROLL: READY (Q/E)</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900/90 border border-cyan-400/60 p-0.5 mb-2.5">
+                    <div id="shield-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs font-bold tracking-wider text-cyan-300 mb-1">
+                    <span><span id="energy-caption">ENERGY (BOOST / LAZER)</span> <span id="energy-text" class="text-white">100 / 100</span></span>
+                    <span id="ui-flight-throttle-hint" class="text-[10px] text-cyan-200/80">SHIFT / W BOOST · S FREN</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-900/90 border border-cyan-400/50 p-0.5">
+                    <div id="energy-bar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-white transition-all duration-100" style="width: 100%;"></div>
+                </div>
+
+                <div id="h4-power-panel" class="hidden mt-2 border-t border-amber-400/30 pt-2 text-[10px] font-['Share_Tech_Mono']" aria-live="off">
+                    <div class="flex items-center justify-between text-amber-200 font-bold mb-1">
+                        <span>GÜÇ DAĞITIMI · <span id="h4-power-mode">DENGELİ</span></span>
+                        <span>1 DENGE / 2 MOTOR / 3 SİLAH / 4 KALKAN</span>
+                    </div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-14 text-blue-200 text-left">MOTOR</span>
+                        <div class="flex-1 h-1.5 bg-slate-950 rounded overflow-hidden"><div id="h4-engine-bar" class="h-full bg-sky-400" style="width:100%"></div></div>
+                        <span id="h4-engine-pct" class="w-6 text-right">100</span>
+                    </div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-14 text-rose-200 text-left">SİLAH</span>
+                        <div class="flex-1 h-1.5 bg-slate-950 rounded overflow-hidden"><div id="h4-weapon-bar" class="h-full bg-rose-400" style="width:100%"></div></div>
+                        <span id="h4-weapon-pct" class="w-6 text-right">100</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-14 text-emerald-200 text-left">KALKAN</span>
+                        <div class="flex-1 h-1.5 bg-slate-950 rounded overflow-hidden"><div id="h4-shield-power-bar" class="h-full bg-emerald-400" style="width:100%"></div></div>
+                        <span id="h4-shield-power-pct" class="w-6 text-right">100</span>
+                    </div>
+                    <div id="h4-maneuver-hud" class="text-cyan-200/85 text-left mt-1">X: BOOST SONRASI DRIFT · ALT: SERBEST BAKIŞ</div>
+                </div>
+            </div>
+
+            <!-- Orta Alt: 360° Serbest Uçuş Radarı -->
+            <div id="ui-radar-panel" class="hidden md:flex flex-col items-center">
+                <div class="text-[10px] text-cyan-300/80 tracking-[0.25em] mb-1">360° TACTICAL RADAR</div>
+                <div class="w-28 h-28 rounded-full border-2 border-cyan-400/60 bg-slate-950/80 relative shadow-[0_0_20px_rgba(0,243,255,0.25)] overflow-hidden">
+                    <div class="absolute inset-3 rounded-full border border-cyan-500/25"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-full h-px bg-cyan-500/25"></div>
+                    </div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="h-full w-px bg-cyan-500/25"></div>
+                    </div>
+                    <!-- Görüş Konisi -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[28px] border-l-transparent border-r-[28px] border-r-transparent border-t-[56px] border-t-cyan-400/15"></div>
+                    <div id="radar-blips" class="absolute inset-0"></div>
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full shadow-[0_0_6px_#fff]"></div>
+                </div>
+            </div>
+
+            <!-- Sağ Alt: Score & Stage -->
+            <div id="ui-score-panel" class="hud-box map4-bottom-panel px-5 py-3 w-64 sm:w-80 text-right pointer-events-auto">
+                <div class="text-sm sm:text-lg font-black tracking-widest text-cyan-200">
+                    PUAN: <span id="score-text" class="text-white text-xl sm:text-2xl">000,000</span>
+                    <span id="ui-laser-brief" class="block text-[10px] text-amber-300/90 font-['Share_Tech_Mono'] tracking-wide">LAZER İÇİN KUTU TOPLA · F / SOL TIK · ATIS -3 ENERGY · KIRILAN: <span id="obstacle-kills">0</span></span>
+                    <span id="laser-status" class="block text-[11px] text-rose-300 font-['Share_Tech_Mono'] font-bold">LAZER KİLİTLİ — MOR KUTU TOPLA</span>
+                    <span id="laser-target-status" class="block text-[10px] text-cyan-200/90 font-['Share_Tech_Mono']">HEDEF: —</span>
+                </div>
+                <div class="flex justify-between items-center mt-1 text-xs sm:text-sm font-bold text-emerald-400">
+                    <span id="ui-static-control-hint" class="text-[11px] text-cyan-300/80 font-['Share_Tech_Mono']">A/D ↔ · ↑/↓ ↕ · SHIFT/W BOOST · F/SOL TIK LAZER · P YARDIM</span>
+                    <span id="stage-text">SECTOR 1 / 4</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UIUX-04 — optional first-flight coaching, never blocks the flight center. -->
+    <aside id="ui-first-flight" class="ui-first-flight hidden" aria-label="İlk uçuş yönlendirmesi" aria-live="polite">
+        <div class="ui-first-flight-head">
+            <span id="ui-first-flight-step">UÇUŞ REHBERİ · 1/3</span>
+            <button id="ui-first-flight-dismiss" type="button" aria-label="Uçuş rehberini kapat" title="Rehberi kapat">×</button>
+        </div>
+        <strong id="ui-first-flight-title">KONTROLLER</strong>
+        <p id="ui-first-flight-text">Fareyle yönlendir. A / D veya yön tuşlarıyla manevra yap.</p>
+        <div class="ui-first-flight-foot"><span id="ui-first-flight-hint">P / H · TÜM KONTROLLER</span><div class="ui-first-flight-track"><span id="ui-first-flight-progress"></span></div></div>
+    </aside>
+

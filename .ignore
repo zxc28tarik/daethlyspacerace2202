@@ -1,0 +1,17 @@
+# Keep generated files and historical material out of default ripgrep searches.
+# Git tracking is unchanged. Read an explicit file or use rg --no-ignore for history.
+/index.html
+/dist/
+/assets/embedded/
+/MAP1_NEXT*.md
+/MAP1_MAP4_NEXT*.md
+/MAP4_GFX*.md
+/MAP4_NEXT*.md
+/MAP4_VIS02*.md
+/MAP4_WORLD_W02*.md
+/UIUX*.md
+/STARBLADE_P0_*.md
+/GEMINI_*.md
+/ROADMAP_DECISIONS_PROGRESS.md
+/progress.md
+/tools/map2-*.py

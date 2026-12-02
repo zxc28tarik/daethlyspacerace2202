@@ -1,0 +1,154 @@
+    <div id="start-screen" class="ScreenOverlay">
+        <div class="hud-box ui-screen-shell ui-start-shell max-w-2xl w-full mx-4 p-8 text-center relative">
+            <div class="ui-topline"><span>GÖREV SEÇİMİ</span><span class="ui-meta-code">SEZON 00 / PROTOTİP</span></div>
+            <h1 class="ui-hero-title">DEATHLY <span>SPACE RACE</span></h1>
+            <p class="ui-hero-description">Yüksek hızda yarış. Tehlikeli rotaları aş. Gezegen atmosferinde savaş.</p>
+            <div class="ui-menu-summary"><span class="ui-indicator"></span> 2 OYNANABİLİR GÖREV <span class="ui-menu-divider">/</span> 6 HARİTALIK PLAN</div>
+
+
+            <nav id="ui-menu-rail" class="ui-menu-rail" aria-label="Oyun menüsü">
+                <div class="ui-menu-rail-caption">OPERASYON PANELİ <span>01—06</span></div>
+                <button type="button" id="ui-side-map1" class="ui-menu-nav-action" aria-pressed="true"><span class="ui-menu-nav-icon" aria-hidden="true">✦</span><span>HIZ YARIŞI<small>HARİTA 01 · OYNANABİLİR</small></span></button>
+                <button type="button" id="ui-side-map2" class="ui-menu-nav-action" aria-pressed="false"><span class="ui-menu-nav-icon" aria-hidden="true">◇</span><span>KEEP IT LOW<small>HARİTA 02 · PİST PROTOTİPİ</small></span></button>
+                <button type="button" id="ui-side-map4" class="ui-menu-nav-action" aria-pressed="false" disabled aria-disabled="true"><span class="ui-menu-nav-icon" aria-hidden="true">◎</span><span>AVCI GÖREVİ<small>HARİTA 04 · GEÇİCİ KAPALI</small></span></button>
+                <button type="button" id="ui-side-guide" class="ui-menu-nav-action"><span class="ui-menu-nav-icon" aria-hidden="true">≡</span><span>GÖREV REHBERİ<small>KONTROLLER VE KURALLAR</small></span></button>
+                <div class="ui-menu-rail-status"><span class="ui-menu-rail-lamp" aria-hidden="true"></span><div>GÖREV DURUMU<strong>2 <em>/ 6</em> HARİTA AKTİF</strong></div></div>
+                <div class="ui-menu-rail-foot">DEATHLY / SPACE RACE <span>PROTOTİP</span></div>
+            </nav>
+
+            <!-- H4-01: select a map without allowing an unfinished mode to start Map 1. -->
+            <div id="map-selection" class="ui-map-selection mb-5 font-['Share_Tech_Mono'] text-left">
+                <div class="ui-section-heading ui-map-picker-title"><span>GÖREVİNİ SEÇ</span><small>2 GÖREV HAZIR</small></div>
+                <div class="ui-six-map-grid" role="group" aria-label="Altı görev haritasından oynanabilir olanı seç">
+                    <button type="button" id="map-choice-1" data-ui-map="map1" class="map-choice-btn" aria-pressed="true">
+                        <span class="ui-map-index">01 / UZAY KORİDORU</span>
+                        <span class="ui-map-scene ui-map-scene--race" aria-hidden="true"><img class="ui-map-retro-race-illustration" alt="" loading="eager" decoding="async" src="data:image/webp;base64,@@base64:assets/embedded/map1-card.webp@@"></span>
+                        <strong>SAF HIZ YARIŞI</strong>
+                        <span class="ui-map-description">6 pilot · meteorlar · mor ödüller</span>
+                        <span class="ui-map-status">OYNA · HAZIR</span>
+                    </button>
+                    <button type="button" id="map-choice-2" class="map-choice-btn" data-ui-map="map2" aria-pressed="false">
+                        <span class="ui-map-index">02 / TEKNİK YARIŞ</span>
+                        <span class="ui-map-scene ui-map-scene--unreleased ui-map-scene--mission2" aria-hidden="true"><span class="ui-scenery-orbit"></span><span class="ui-scenery-horizon"></span></span>
+                        <strong>KEEP IT LOW</strong>
+                        <span class="ui-map-description">175 km · tek tur · sanayi içi geçişler</span>
+                        <span class="ui-map-status ui-map-status--wip">OYNA · İLK PİST PROTOTİPİ</span>
+                    </button>
+                    <button type="button" id="map-choice-3" class="map-choice-btn ui-map-locked" data-ui-map="map3" disabled aria-disabled="true">
+                        <span class="ui-map-index">03 / ANA ÜS</span>
+                        <span class="ui-map-scene ui-map-scene--unreleased ui-map-scene--base" aria-hidden="true"><span class="ui-scenery-orbit"></span><span class="ui-scenery-horizon"></span></span>
+                        <strong>ÜS İMHA YARIŞI</strong>
+                        <span class="ui-map-description">Ana üsse ilk ulaş ve yok et</span>
+                        <span class="ui-map-status ui-map-status--locked">KİLİTLİ · GELİŞTİRİLİYOR</span>
+                    </button>
+                    <button type="button" id="map-choice-4" data-ui-map="map4" class="map-choice-btn ui-map-locked" aria-pressed="false" disabled aria-disabled="true">
+                        <span class="ui-map-index">04 / GEZEGEN OPERASYONU</span>
+                        <span class="ui-map-scene ui-map-scene--hunt" aria-hidden="true"><img class="ui-map-retro-city-illustration" alt="" loading="eager" decoding="async" src="data:image/webp;base64,@@base64:assets/embedded/map4-card.webp@@"></span>
+                        <strong>GEÇİŞ VE SAVAŞ</strong>
+                        <span class="ui-map-description">4 safha · avcılar · sanayi · yörünge</span>
+                        <span class="ui-map-status ui-map-status--locked">GEÇİCİ OLARAK KAPALI</span>
+                    </button>
+                    <button type="button" id="map-choice-5" class="map-choice-btn ui-map-locked" data-ui-map="map5" disabled aria-disabled="true">
+                        <span class="ui-map-index">05 / PLANLANAN HARİTA</span>
+                        <span class="ui-map-scene ui-map-scene--unreleased ui-map-scene--mission5" aria-hidden="true"><span class="ui-scenery-orbit"></span><span class="ui-scenery-horizon"></span></span>
+                        <strong>GÖREV 05</strong>
+                        <span class="ui-map-description">Oynanabilir içerik henüz uygulanmadı</span>
+                        <span class="ui-map-status ui-map-status--locked">KİLİTLİ · GELİŞTİRİLİYOR</span>
+                    </button>
+                    <button type="button" id="map-choice-6" class="map-choice-btn ui-map-locked" data-ui-map="map6" disabled aria-disabled="true">
+                        <span class="ui-map-index">06 / HAYATTA KALMA</span>
+                        <span class="ui-map-scene ui-map-scene--unreleased ui-map-scene--survival" aria-hidden="true"><span class="ui-scenery-orbit"></span><span class="ui-scenery-horizon"></span></span>
+                        <strong>10 TUR / 3 CAN</strong>
+                        <span class="ui-map-description">Sıralı başlayan turlarda ayakta kal</span>
+                        <span class="ui-map-status ui-map-status--locked">KİLİTLİ · GELİŞTİRİLİYOR</span>
+                    </button>
+                </div>
+                <details id="ui-upcoming-maps"><summary>Diğer 4 görev geliştiriliyor</summary></details>
+                <p id="map-selection-status" class="text-xs text-emerald-300 mt-2" role="status" aria-live="polite">Harita 1 hazır: saf hız yarışını başlatabilirsiniz.</p>
+                <div id="h4-quality-picker" class="hidden mt-3 text-left font-['Share_Tech_Mono'] text-xs">
+                    <label for="h4-quality-select" class="text-cyan-200 font-bold mr-2">HARİTA 4 GRAFİK PROFİLİ</label>
+                    <select id="h4-quality-select" class="bg-slate-900 text-white px-3 py-2 rounded border border-cyan-500/50" aria-label="Harita 4 grafik kalite profili">
+                        <option value="HIGH">High · tam çözünürlük</option>
+                        <option value="BALANCED">Balanced · dengeli</option>
+                        <option value="LOW">Low · performans</option>
+                    </select>
+                    <span class="text-slate-400 ml-2">Oyun içinde F7 ile değiştirilebilir.</span>
+                </div>
+            </div>
+
+            <!-- UIUX-04 — short 10-second briefing, with full existing rules on demand. -->
+            <section id="ui-quick-briefing" class="ui-quick-briefing" aria-labelledby="ui-quick-mission-title">
+                <div class="ui-brief-top">
+                    <span id="ui-quick-mission-code">GÖREV 01 · HIZ YARIŞI</span>
+                    <span id="ui-quick-mission-type">YARIŞ / 50 KM</span>
+                </div>
+                <h2 id="ui-quick-mission-title">6 PİLOT. BİRİNCİLİĞİ AL.</h2>
+                <p id="ui-quick-mission-objective">Koridorun sonuna ulaş. Beş rakibini geride bırak.</p>
+                <div class="ui-brief-stat-grid" aria-label="Görevin üç temel kuralı">
+                    <div class="ui-brief-stat"><strong id="ui-quick-stat-1-value">50 KM</strong><span id="ui-quick-stat-1-label">PARKUR</span></div>
+                    <div class="ui-brief-stat"><strong id="ui-quick-stat-2-value">5 RAKİP</strong><span id="ui-quick-stat-2-label">HEPSİNİ GEÇ</span></div>
+                    <div class="ui-brief-stat"><strong id="ui-quick-stat-3-value">MOR KUTU</strong><span id="ui-quick-stat-3-label">ÖDÜL / LAZER</span></div>
+                </div>
+                <div id="ui-quick-controls" class="ui-quick-controls">
+                    <span>FARE / A-D · YÖN</span>
+                    <span>SHIFT / W · BOOST</span>
+                    <span>S · FREN</span>
+                </div>
+            </section>
+            <details id="map1-instructions" class="ui-guide-detail">
+                <summary class="ui-guide-summary">
+                    <span>Kontroller ve görev ayrıntıları</span><span class="ui-guide-chevron" aria-hidden="true">+</span>
+                </summary>
+                <div class="ui-instruction-grid grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8 font-['Share_Tech_Mono'] text-xs sm:text-sm">
+                <div class="bg-slate-900/70 border border-cyan-500/30 p-3.5 rounded">
+                    <div class="text-cyan-300 font-bold mb-1">>> DEV GÖRÜNMEZ UZAY KORİDORU</div>
+                    <p class="text-slate-300">Neon sınırları olan bir uzay koridorunda yarışın. <strong>Fare</strong> gemiyi yönlendirir; <strong>A/D veya ←/→</strong> yatay, <strong>↑/↓</strong> dikey manevrayı destekler. <strong>W yön tuşu değil, boost tuşudur.</strong> <strong>P/H</strong> ile duraklatıp kontrolleri görün.</p>
+                </div>
+                <div class="bg-slate-900/70 border border-cyan-500/30 p-3.5 rounded">
+                    <div class="text-emerald-400 font-bold mb-1">>> SAF HIZ YARIŞI (HARİTA 1)</div>
+                    <p class="text-slate-300">Rakiplere ateş edilemez; <strong>önce mor sürpriz kutu toplayarak 12 saniyelik lazer erişimi kazan</strong>, sonra <strong>sol tık / F</strong> ile küçük asteroitleri ve hafif metal bariyerleri parçalayabilirsiniz. <strong>Her çift lazer atışı boost havuzundan 3 enerji harcar.</strong> Enerji yetersizse lazer çalışmaz. Büyük enkaz geçitleri sağlamdır. <strong>SHIFT / W</strong> ile boost, <strong>S</strong> ile fren yapıp 5 rakibi geçin.</p>
+                </div>
+                <div class="bg-slate-900/70 border border-cyan-500/30 p-3.5 rounded">
+                    <div class="text-yellow-300 font-bold mb-1">>> EŞYA KUTULARI & YAKIN GEÇİŞLER</div>
+                    <p class="text-slate-300">Mor eşya kutularından <strong>Hyper Turbo</strong>, koruyucu kalkan veya enerji kazanabilirsiniz. Asteroitlerin yakınından çarpmadan geçiş yapmak da puan ve enerji kazandırır.</p>
+                </div>
+                <div class="bg-slate-900/70 border border-cyan-500/30 p-3.5 rounded">
+                    <div class="text-yellow-300 font-bold mb-1">>> BARREL ROLL & ENERJİ YÖNETİMİ</div>
+                    <p class="text-slate-300"><strong>Q / E</strong> tuşlarıyla 360° tonoz atarak engellerden çevikçe sıyrılın ve enerjinizi <strong>SHIFT / W</strong> yüksek hız iticileri için verimli kullanın.</p>
+                </div>
+                <div class="bg-slate-900/70 border border-cyan-500/30 p-3.5 rounded">
+                    <div class="text-pink-400 font-bold mb-1">>> KAMERA GEÇİŞİ (C TUŞU)</div>
+                    <p class="text-slate-300">İstediğiniz an <strong>C</strong> tuşuna basarak klasik <strong>İkiz Taret Kokpit</strong> görünümü ile <strong>3. Şahıs GeoSword Gemisi</strong> görünümü arasında geçiş yapın.</p>
+                </div>
+                </div>
+            </details>
+
+            <details id="map4-instructions" class="ui-guide-detail hidden">
+                <summary class="ui-guide-summary">
+                    <span>Kontroller ve görev ayrıntıları</span><span class="ui-guide-chevron" aria-hidden="true">+</span>
+                </summary>
+                <div class="ui-instruction-grid grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-6 font-['Share_Tech_Mono'] text-xs sm:text-sm">
+                <div class="bg-slate-900/80 border border-amber-500/50 p-3.5 rounded">
+                    <div class="text-amber-300 font-bold mb-1">>> 4 AŞAMALI · 4–5 DAKİKA</div>
+                    <p class="text-slate-300">1. Vadide <strong>güvenli orta / hızlı batı / avcı doğu</strong> rotasını seç. 2. Şehrin görünmez küresel sınırı içinde W ileri / S geri, yön tuşlarıyla üç boyutlu manevra yap; 60 saniye avcılarla çarpış. 3. <strong>Sanayi:</strong> alçak batı boru hattı +%12 hız fakat dar, yukarıdaki hat güvenli, doğu tesisleri avcı dolu; köprü ve borulara gerçekten çarpabilirsin. 4. Savaşarak uzaya yüksel.</p>
+                </div>
+                <div class="bg-slate-900/80 border border-cyan-500/40 p-3.5 rounded">
+                    <div class="text-cyan-300 font-bold mb-1">>> 6 PİLOT / ORTAK AVCI HEDEFLERİ</div>
+                    <p class="text-slate-300">Sen ve beş rakip pilot hareketli avcıları vurmak için yarışacaksınız. Rakip gemileri vuramazsınız; avcılar ortak hedeflerdir.</p>
+                </div>
+                <div class="bg-slate-900/80 border border-emerald-500/40 p-3.5 rounded">
+                    <div class="text-emerald-300 font-bold mb-1">>> SAVAŞ PUANI</div>
+                    <p class="text-slate-300">300 saniyelik üst sınıra kadar uzay katmanına çıkmak zorunlu. Normal avcı +1, elit avcı +3 puan. Geçerli çıkanlar arasında puan yüksek olan kazanır; eşitlikte en hızlı çıkan öne geçer.</p>
+                </div>
+                <div class="bg-slate-900/80 border border-fuchsia-500/40 p-3.5 rounded">
+                    <div class="text-fuchsia-300 font-bold mb-1">>> KONTROLLER</div>
+                    <p class="text-slate-300">Fareyle nişan al; F / sol tık ile avcı lazeri (silah enerjisi harcar). 1 denge, 2 motor, 3 silah, 4 kalkan gücü. şehirde W ileri / S geri ve SHIFT boost; diğer aşamalarda SHIFT/W boost ve S fren, X boost sonrası drift, ALT bakış, Q/E tonoz, C kamera, P/H duraklat.</p>
+                </div>
+                </div>
+            </details>
+            <div class="ui-launch-row"><span>FARE + KLAVYE / P: YARDIM</span>
+                <button id="start-btn" class="cyber-btn ui-launch-btn px-12 py-4 text-lg sm:text-xl font-black tracking-[0.25em] uppercase">OYNA</button>
+            </div>
+        </div>
+    </div>
+
