@@ -21,6 +21,6 @@ git add index.html dist/Uzay_Yarisi_Guncel_Oynanabilir.html dist/gfx01-build-man
 git commit -m "Game source and matching playable HTML [skip ci]"
 ```
 
-Paketleyici, stage edilmemiş kaynak değişiklikleri varsa durur; test veya commit çalıştırmaz. GitHub yayın iş akışı yalnız eşleşen hazır paketi yayınlar, kaynak kodu değiştirmez. İlk yeni paket üretilene kadar önceki HTML tarihsel dağıtımdır.
+Paketleyici, stage edilmemiş kaynak değişiklikleri varsa durur; test veya commit çalıştırmaz. GitHub yayın iş akışı yalnız eşleşen hazır paketi yayınlar, kaynak kodu değiştirmez. Terminal erişimi yoksa yalnız `package-playable-html.yml` üretim iş akışı kullanılır. `main` üzerindeki kaynak ve HTML aynı paketle güncellenir. Yayın iş akışı zamanlanmış olarak tekrar çalışmaz.
 
 [Yayınlanmış oynanabilir HTML](https://github.com/zxc28tarik/daethlyspacerace2202/releases/download/playable-html-current/Uzay_Yarisi_Guncel_Oynanabilir.html)
