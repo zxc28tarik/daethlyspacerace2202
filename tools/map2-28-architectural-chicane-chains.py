@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
+from legacy_html_guard import require_legacy_checkout
+
+require_legacy_checkout()
 p=Path("index.html")
 html=p.read_text(encoding="utf-8")
 needle="            map2RetireLegacyRoadVisuals();\n\n            // MAP2-18: only after all authored gates and original physical solids"

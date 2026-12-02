@@ -3,6 +3,9 @@
 Only use this tool on the dedicated feature branch. Never touch Map4's source.
 """
 from pathlib import Path
+from legacy_html_guard import require_legacy_checkout
+
+require_legacy_checkout()
 import base64
 import json
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Temporary MAP2 player shield durability x15; other maps, rivals and physics unchanged."""
 from pathlib import Path
+from legacy_html_guard import require_legacy_checkout
+
+require_legacy_checkout()
 path=Path(__file__).resolve().parents[1]/'index.html'
 src=path.read_text(encoding='utf-8')
 def only(old,new,label):

@@ -3,6 +3,9 @@
 Fail closed on invalid archives / unsupported browsers. Do not edit Map4 logic.
 """
 from pathlib import Path
+from legacy_html_guard import require_legacy_checkout
+
+require_legacy_checkout()
 def one(s,a,b,n=1):
     count=s.count(a)
     if count!=n:

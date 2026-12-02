@@ -5,6 +5,9 @@ Usage: python3 tools/map2-visual-01-02-patch.py
 Runtime opt-out: ?map2VisualPolish=off
 """
 from pathlib import Path
+from legacy_html_guard import require_legacy_checkout
+
+require_legacy_checkout()
 
 path=Path(__file__).resolve().parents[1]/'index.html'
 s=path.read_text(encoding='utf-8')
